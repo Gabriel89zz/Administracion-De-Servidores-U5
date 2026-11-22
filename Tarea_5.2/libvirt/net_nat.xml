@@ -1,0 +1,15 @@
+<!-- Red virtual NAT en libvirt (virsh net-define net_nat.xml && virsh net-start red-nat-u5) -->
+<network>
+  <name>red-nat-u5</name>
+  <forward mode="nat">
+    <nat>
+      <port start="1024" end="65535"/>
+    </nat>
+  </forward>
+  <bridge name="virbr-u5nat" stp="on" delay="0"/>
+  <ip address="192.168.122.1" netmask="255.255.255.0">
+    <dhcp>
+      <range start="192.168.122.100" end="192.168.122.200"/>
+    </dhcp>
+  </ip>
+</network>

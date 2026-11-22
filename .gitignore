@@ -1,0 +1,16 @@
+# Guías y guiones personales (no subir al repositorio)
+GUIA_MAESTRA_GRABACION_Y_DESPLIEGUE.md
+GUIA_VMWARE_WORKSTATION.md
+GUION_VIDEOS_YOUTUBE.md
+
+# Artefactos pesados locales de virtualización
+.vagrant/
+exports/
+shared_data/
+*.ova
+*.ovf
+*.vmdk
+*.vdi
+*.vhdx
+*.qcow2
+*.iso

@@ -1,0 +1,48 @@
+<!-- Definición de dominio KVM/libvirt con RAM dinámica (ballooning), disco thin qcow2,
+     adaptador Bridged + Red Interna aislada y volumen compartido virtiofs -->
+<domain type="kvm">
+  <name>u5-srv-backend</name>
+  <memory unit="MiB">2048</memory>
+  <currentMemory unit="MiB">1024</currentMemory>
+  <vcpu placement="static" current="2">4</vcpu>
+  <os>
+    <type arch="x86_64" machine="q35">hvm</type>
+    <boot dev="hd"/>
+  </os>
+  <features>
+    <acpi/>
+    <apic/>
+  </features>
+  <cpu mode="host-passthrough"/>
+  <memoryBacking>
+    <source type="memfd"/>
+    <access mode="shared"/>
+  </memoryBacking>
+  <devices>
+    <!-- Disco Thin Provisioning (qcow2) -->
+    <disk type="file" device="disk">
+      <driver name="qemu" type="qcow2" discard="unmap"/>
+      <source file="/var/lib/libvirt/images/u5-srv-backend.qcow2"/>
+      <target dev="vda" bus="virtio"/>
+    </disk>
+    <!-- Interfaz 1: Modo Puente (Bridged a br0 físico) -->
+    <interface type="bridge">
+      <source bridge="br0"/>
+      <model type="virtio"/>
+    </interface>
+    <!-- Interfaz 2: Red Interna Aislada (Host-Only) -->
+    <interface type="network">
+      <source network="red-interna-backend"/>
+      <model type="virtio"/>
+    </interface>
+    <!-- Carpeta compartida Host <-> Guest mediante virtiofs -->
+    <filesystem type="mount" accessmode="passthrough">
+      <driver type="virtiofs"/>
+      <source dir="/srv/shared_host"/>
+      <target dir="shared_host"/>
+    </filesystem>
+    <!-- Memory Ballooning para ajuste dinámico de RAM -->
+    <memballoon model="virtio"/>
+    <console type="pty"/>
+  </devices>
+</domain>

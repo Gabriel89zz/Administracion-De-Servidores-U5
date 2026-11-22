@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tarea 5.1 - Estudio Analítico de Arquitecturas de Virtualización e Hipervisores</title>
+  <style>
+    @page { size: letter; margin: 18mm 18mm 20mm 18mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+      color: #1e293b;
+      line-height: 1.55;
+      font-size: 10.5pt;
+      margin: 0;
+      padding: 0;
+    }
+    .cover {
+      border-top: 6px solid #0f4c81;
+      border-bottom: 2px solid #cbd5e1;
+      padding: 24px 0 18px 0;
+      margin-bottom: 22px;
+    }
+    .badge {
+      display: inline-block;
+      background: #0f4c81;
+      color: #fff;
+      font-size: 8.5pt;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 3px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: 20pt;
+      color: #0f172a;
+      margin: 4px 0 8px 0;
+      line-height: 1.2;
+    }
+    .meta {
+      font-size: 9.5pt;
+      color: #475569;
+      margin-top: 8px;
+    }
+    .meta span { margin-right: 18px; }
+    h2 {
+      font-size: 13.5pt;
+      color: #0f4c81;
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 4px;
+      margin-top: 22px;
+      margin-bottom: 10px;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 11pt;
+      color: #1e3a5f;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      page-break-after: avoid;
+    }
+    p { margin: 0 0 9px 0; text-align: justify; }
+    ul { margin: 4px 0 10px 0; padding-left: 20px; }
+    li { margin-bottom: 4px; }
+    .callout {
+      background: #f1f5f9;
+      border-left: 4px solid #0f4c81;
+      padding: 10px 14px;
+      margin: 12px 0;
+      border-radius: 0 4px 4px 0;
+      font-size: 9.8pt;
+    }
+    .diagram-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: 12px 0 18px 0;
+    }
+    .diagram-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 12px;
+      background: #ffffff;
+      page-break-inside: avoid;
+    }
+    .diagram-title {
+      font-weight: 700;
+      font-size: 10pt;
+      color: #0f4c81;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 16px 0;
+      font-size: 9.2pt;
+      page-break-inside: avoid;
+    }
+    th {
+      background: #0f4c81;
+      color: #ffffff;
+      text-align: left;
+      padding: 8px 9px;
+      font-weight: 600;
+      border: 1px solid #0f4c81;
+    }
+    td {
+      padding: 7px 9px;
+      border: 1px solid #cbd5e1;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+    code {
+      font-family: Consolas, monospace;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 9pt;
+    }
+    .footer-note {
+      margin-top: 20px;
+      padding-top: 8px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 8.5pt;
+      color: #64748b;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cover">
+    <div class="badge">Unidad 5: Virtualización &bull; Tarea 5.1</div>
+    <h1>Estudio Analítico de Arquitecturas de Virtualización e Hipervisores</h1>
+    <div class="meta">
+      <span><strong>Materia:</strong> Administración de Servidores</span>
+      <span><strong>Carrera:</strong> Ingeniería en Informática</span>
+      <span><strong>Competencia:</strong> Conoce, implementa y gestiona la virtualización de servidores</span>
+    </div>
+  </div>
+
+  <h2>1. Principios Fundamentales de la Virtualización</h2>
+  <p>
+    La virtualización de servidores es una técnica de abstracción que desacopla el sistema operativo y las aplicaciones del hardware físico subyacente. Un componente de software denominado <strong>Monitor de Máquina Virtual (VMM)</strong> o <strong>Hipervisor</strong> particiona dinámicamente los recursos físicos (ciclos de CPU, memoria RAM, almacenamiento y ancho de banda de red) para presentar múltiples Máquinas Virtuales (VM) aisladas e independientes.
+  </p>
+  <ul>
+    <li><strong>Virtualización asistida por hardware (Intel VT-x / AMD-V):</strong> La arquitectura x86 tradicional presentaba 17 instrucciones sensibles no privilegiadas que impedían la virtualización pura en <em>Ring 0</em>. Las extensiones VT-x y AMD-V añaden un nivel de privilegio superior (<em>Ring -1 / VMX Root Mode</em>) donde opera el hipervisor, permitiendo que el SO invitado ejecute su kernel en <em>Ring 0</em> de forma nativa sin traducción binaria costosa.</li>
+    <li><strong>Virtualización de memoria en dos niveles (EPT / RVI):</strong> <em>Extended Page Tables</em> (Intel) y <em>Rapid Virtualization Indexing</em> (AMD) aceleran por hardware la traducción de Direcciones Virtuales del Invitado (GVA) &rarr; Direcciones Físicas del Invitado (GPA) &rarr; Direcciones Físicas del Anfitrión (HPA), reduciendo drásticamente los fallos de TLB (<em>VM Exits</em>).</li>
+    <li><strong>Paravirtualización y E/S de alto rendimiento (VirtIO / SR-IOV):</strong> En lugar de emular tarjetas obsoletas (como Intel e1000 o controladoras IDE), los drivers paravirtualizados (<code>virtio-net</code>, <code>virtio-blk</code>, <code>vmxnet3</code>) permiten comunicación directa mediante colas compartidas en memoria (<em>ring buffers</em>). Con <em>SR-IOV</em>, una NIC física se divide en múltiples Funciones Virtuales (VF) PCIe asignadas directamente a las VMs.</li>
+  </ul>
+
+  <h2>2. Clasificación de Arquitecturas de Virtualización</h2>
+
+  <h3>2.1 Hipervisores Tipo 1 (Bare-Metal)</h3>
+  <p>
+    Se instalan directamente sobre el hardware físico del servidor, actuando simultáneamente como microkernel/planificador y gestor de máquinas virtuales. Al no depender de un sistema operativo anfitrión generalista, minimizan la superficie de ataque y la latencia de E/S.
+  </p>
+  <ul>
+    <li><strong>VMware ESXi:</strong> Basado en el microkernel propietario <em>VMkernel</em>. Estándar corporativo por su ecosistema vSphere (vMotion, DRS, HA, VMFS).</li>
+    <li><strong>Proxmox VE:</strong> Plataforma de código abierto basada en Debian Linux con kernel modificado para KVM (virtualización completa) y LXC (contenedores), integrando almacenamiento Ceph/ZFS y clústeres HA desde su interfaz web.</li>
+    <li><strong>Microsoft Hyper-V Server:</strong> Hipervisor bare-metal basado en microkernel Windows (<em>Hypervisor Top-Level</em>), donde la partición padre gestiona drivers y administración vía PowerShell/WAC.</li>
+  </ul>
+
+  <h3>2.2 Hipervisores Tipo 2 (Hosted)</h3>
+  <p>
+    Se ejecutan como una aplicación más sobre un sistema operativo anfitrión convencional (Windows, Linux o macOS). El SO anfitrión conserva el control del hardware, la planificación de procesos y los controladores de dispositivos.
+  </p>
+  <ul>
+    <li><strong>Oracle VM VirtualBox:</strong> Hipervisor multiplataforma de escritorio muy utilizado en docencia y laboratorios. Soporta VDI/VMDK/VHD, snapshots y redes NAT, Bridge y Host-Only.</li>
+    <li><strong>VMware Workstation / Player:</strong> Orientado a estaciones de trabajo de ingeniería y QA, con soporte avanzado de redes virtuales y compatibilidad directa con ESXi.</li>
+    <li><strong>KVM / QEMU:</strong> En clasificaciones académicas suele estudiarse junto a entornos hospedados cuando se ejecuta desde un SO Linux completo con QEMU en espacio de usuario.</li>
+  </ul>
+  <div class="callout">
+    <strong>Matiz arquitectónico sobre KVM/QEMU:</strong> Técnicamente, <strong>KVM</strong> (<em>Kernel-based Virtual Machine</em>) es un módulo del kernel Linux que convierte al propio kernel en un hipervisor con comportamiento Tipo 1 (acceso directo a VT-x/AMD-V en Ring -1), mientras <strong>QEMU</strong> opera en espacio de usuario emulando los dispositivos de E/S y la placa base virtual.
+  </div>
+
+  <h3>2.3 Contenedores de Sistema Operativo</h3>
+  <p>
+    A diferencia de los hipervisores, los contenedores no virtualizan hardware ni ejecutan un kernel independiente por instancia. Comparten el <strong>mismo kernel del sistema operativo anfitrión</strong> y logran aislamiento de procesos, red, sistema de archivos y usuarios mediante características nativas del kernel Linux: <strong>Namespaces</strong> (aislamiento de visibilidad) y <strong>cgroups</strong> (cuotas de CPU, RAM e IOPS). Ejemplos representativos: <strong>Docker</strong>, <strong>LXC/LXD</strong> y <strong>Podman</strong>.
+  </p>
+
+  <h2>3. Diagramas de Arquitectura</h2>
+  <div class="diagram-grid">
+    <!-- Diagrama Tipo 1 -->
+    <div class="diagram-card">
+      <div class="diagram-title">Arquitectura Hipervisor Tipo 1 (Bare-Metal)</div>
+      <svg viewBox="0 0 680 175" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+        <rect x="20" y="135" width="640" height="32" rx="4" fill="#1e293b"/>
+        <text x="340" y="155" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">HARDWARE FÍSICO (CPU VT-x/AMD-V &bull; RAM ECC &bull; NIC 10GbE &bull; NVMe/SAN)</text>
+        <rect x="20" y="96" width="640" height="32" rx="4" fill="#0f4c81"/>
+        <text x="340" y="116" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">HIPERVISOR TIPO 1 BARE-METAL (VMware ESXi / Proxmox VE / Hyper-V Server)</text>
+        <!-- VMs -->
+        <rect x="25" y="12" width="195" height="76" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+        <text x="122" y="29" fill="#0369a1" font-size="10" font-weight="bold" text-anchor="middle">VM 1 (Servidor Web)</text>
+        <rect x="35" y="36" width="175" height="20" rx="3" fill="#bae6fd"/>
+        <text x="122" y="50" fill="#0f172a" font-size="9.5" text-anchor="middle">App + Bins/Libs</text>
+        <rect x="35" y="60" width="175" height="22" rx="3" fill="#7dd3fc"/>
+        <text x="122" y="75" fill="#0f172a" font-size="9.5" font-weight="bold" text-anchor="middle">Guest OS (Ubuntu Server)</text>
+
+        <rect x="242" y="12" width="195" height="76" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+        <text x="339" y="29" fill="#0369a1" font-size="10" font-weight="bold" text-anchor="middle">VM 2 (Base de Datos)</text>
+        <rect x="252" y="36" width="175" height="20" rx="3" fill="#bae6fd"/>
+        <text x="339" y="50" fill="#0f172a" font-size="9.5" text-anchor="middle">MariaDB + Storage</text>
+        <rect x="252" y="60" width="175" height="22" rx="3" fill="#7dd3fc"/>
+        <text x="339" y="75" fill="#0f172a" font-size="9.5" font-weight="bold" text-anchor="middle">Guest OS (RHEL / Rocky)</text>
+
+        <rect x="460" y="12" width="195" height="76" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+        <text x="557" y="29" fill="#0369a1" font-size="10" font-weight="bold" text-anchor="middle">VM 3 (Active Directory)</text>
+        <rect x="470" y="36" width="175" height="20" rx="3" fill="#bae6fd"/>
+        <text x="557" y="50" fill="#0f172a" font-size="9.5" text-anchor="middle">AD DS + DNS</text>
+        <rect x="470" y="60" width="175" height="22" rx="3" fill="#7dd3fc"/>
+        <text x="557" y="75" fill="#0f172a" font-size="9.5" font-weight="bold" text-anchor="middle">Guest OS (Windows Server)</text>
+      </svg>
+    </div>
+
+    <!-- Diagrama Tipo 2 -->
+    <div class="diagram-card">
+      <div class="diagram-title">Arquitectura Hipervisor Tipo 2 (Hosted)</div>
+      <svg viewBox="0 0 680 205" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+        <rect x="20" y="166" width="640" height="30" rx="4" fill="#1e293b"/>
+        <text x="340" y="185" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">HARDWARE FÍSICO (Estación de Trabajo / Servidor Host)</text>
+        <rect x="20" y="130" width="640" height="30" rx="4" fill="#475569"/>
+        <text x="340" y="149" fill="#ffffff" font-size="10.5" font-weight="bold" text-anchor="middle">SISTEMA OPERATIVO ANFITRIÓN (Windows 11 / Ubuntu Desktop / macOS)</text>
+        <rect x="20" y="94" width="430" height="30" rx="4" fill="#2563eb"/>
+        <text x="235" y="113" fill="#ffffff" font-size="10.5" font-weight="bold" text-anchor="middle">HIPERVISOR TIPO 2 (VirtualBox / VMware Workstation)</text>
+        <rect x="465" y="94" width="195" height="30" rx="4" fill="#cbd5e1"/>
+        <text x="562" y="113" fill="#1e293b" font-size="9.5" font-weight="bold" text-anchor="middle">Apps Nativas del Host</text>
+
+        <rect x="25" y="12" width="195" height="75" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+        <text x="122" y="29" fill="#1d4ed8" font-size="10" font-weight="bold" text-anchor="middle">VM 1 (Laboratorio Linux)</text>
+        <rect x="35" y="36" width="175" height="19" rx="3" fill="#dbeafe"/>
+        <text x="122" y="49" fill="#0f172a" font-size="9.5" text-anchor="middle">Servicios + App</text>
+        <rect x="35" y="59" width="175" height="21" rx="3" fill="#93c5fd"/>
+        <text x="122" y="73" fill="#0f172a" font-size="9.5" font-weight="bold" text-anchor="middle">Guest OS (Debian 12)</text>
+
+        <rect x="245" y="12" width="195" height="75" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+        <text x="342" y="29" fill="#1d4ed8" font-size="10" font-weight="bold" text-anchor="middle">VM 2 (Pruebas Red)</text>
+        <rect x="255" y="36" width="175" height="19" rx="3" fill="#dbeafe"/>
+        <text x="342" y="49" fill="#0f172a" font-size="9.5" text-anchor="middle">Nginx + BIND9</text>
+        <rect x="255" y="59" width="175" height="21" rx="3" fill="#93c5fd"/>
+        <text x="342" y="73" fill="#0f172a" font-size="9.5" font-weight="bold" text-anchor="middle">Guest OS (Ubuntu 24.04)</text>
+      </svg>
+    </div>
+
+    <!-- Diagrama Contenedores -->
+    <div class="diagram-card">
+      <div class="diagram-title">Arquitectura de Contenedores de Sistema Operativo</div>
+      <svg viewBox="0 0 680 170" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+        <rect x="20" y="132" width="640" height="30" rx="4" fill="#1e293b"/>
+        <text x="340" y="151" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">HARDWARE FÍSICO</text>
+        <rect x="20" y="96" width="640" height="30" rx="4" fill="#0f766e"/>
+        <text x="340" y="115" fill="#ffffff" font-size="10.5" font-weight="bold" text-anchor="middle">KERNEL COMPARTIDO DEL SO ANFITRIÓN (Namespaces + cgroups)</text>
+        <rect x="20" y="60" width="640" height="30" rx="4" fill="#14b8a6"/>
+        <text x="340" y="79" fill="#0f172a" font-size="10.5" font-weight="bold" text-anchor="middle">MOTOR DE CONTENEDORES (Docker Engine / containerd / LXC)</text>
+
+        <rect x="35" y="10" width="185" height="42" rx="4" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.5"/>
+        <text x="127" y="27" fill="#115e59" font-size="9.5" font-weight="bold" text-anchor="middle">Contenedor 1 (API REST)</text>
+        <text x="127" y="42" fill="#0f172a" font-size="8.8" text-anchor="middle">Bins/Libs + Node.js</text>
+
+        <rect x="247" y="10" width="185" height="42" rx="4" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.5"/>
+        <text x="339" y="27" fill="#115e59" font-size="9.5" font-weight="bold" text-anchor="middle">Contenedor 2 (Proxy)</text>
+        <text x="339" y="42" fill="#0f172a" font-size="8.8" text-anchor="middle">Bins/Libs + Nginx</text>
+
+        <rect x="460" y="10" width="185" height="42" rx="4" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.5"/>
+        <text x="552" y="27" fill="#115e59" font-size="9.5" font-weight="bold" text-anchor="middle">Contenedor 3 (Caché)</text>
+        <text x="552" y="42" fill="#0f172a" font-size="8.8" text-anchor="middle">Bins/Libs + Redis</text>
+      </svg>
+    </div>
+  </div>
+
+  <h2>4. Tabla Comparativa Técnica</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 19%;">Criterio Técnico</th>
+        <th style="width: 27%;">Hipervisor Tipo 1 (Bare-Metal)<br><small>ESXi, Proxmox VE, Hyper-V Server</small></th>
+        <th style="width: 27%;">Hipervisor Tipo 2 (Hosted)<br><small>VirtualBox, VMware Workstation, QEMU</small></th>
+        <th style="width: 27%;">Contenedores de SO<br><small>Docker, LXC/LXD, Podman</small></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Sobrecarga de hardware (Overhead)</strong></td>
+        <td><strong>Muy baja (2% &ndash; 5%)</strong>. Acceso directo a CPU/RAM por VT-x/AMD-V y EPT sin sistema operativo anfitrión intermedio.</td>
+        <td><strong>Media-Alta (10% &ndash; 20%)</strong>. El SO anfitrión consume RAM/CPU base e introduce cambios de contexto adicionales en cada operación de E/S.</td>
+        <td><strong>Mínima (&lt; 1% &ndash; 2%)</strong>. No existe emulación de hardware ni kernel invitado; los procesos se ejecutan directamente sobre el kernel del host.</td>
+      </tr>
+      <tr>
+        <td><strong>Administración de memoria (Overcommit / Ballooning)</strong></td>
+        <td><strong>Avanzada</strong>. Soporta <em>overcommit</em> seguro mediante <em>Memory Ballooning</em> (<code>virtio-balloon</code>, <code>vmmemctl</code>), deduplicación de páginas (TPS/KSM) y compresión de memoria.</td>
+        <td><strong>Limitada</strong>. Depende del asignador de memoria del SO anfitrión; el <em>overcommit</em> agresivo provoca <em>swapping</em> en disco del host y degradación severa.</td>
+        <td><strong>Dinámica por cgroups</strong>. La memoria no utilizada permanece disponible para el host de forma inmediata; admite límites duros y reservas (<code>--memory</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>Soporte de almacenamiento compartido</strong></td>
+        <td><strong>Nativo y empresarial</strong>. VMFS, NFSv4, iSCSI, Fibre Channel, Ceph RBD, vSAN y CSV; habilita <em>Live Migration</em> (vMotion) sin tiempo de inactividad.</td>
+        <td><strong>Básico / Local</strong>. Discos virtuales locales (VDI, VMDK, VHDX) y carpetas compartidas; el acceso iSCSI/NFS requiere configuración dentro del guest.</td>
+        <td><strong>Volúmenes desacoplados</strong>. Plugins CSI, bind mounts, volúmenes NFS/CephFS y almacenamiento en la nube persistente independiente del ciclo del contenedor.</td>
+      </tr>
+      <tr>
+        <td><strong>Rendimiento de red</strong></td>
+        <td><strong>Óptimo</strong>. Switches virtuales dedicados (vSwitch/OVS), drivers paravirtualizados (<code>vmxnet3</code>, <code>virtio-net</code>), VLAN 802.1Q, LACP y bypass por <em>SR-IOV</em>.</td>
+        <td><strong>Moderado</strong>. El tráfico atraviesa la pila TCP/IP del SO anfitrión (NAT/Bridge), incrementando la latencia y limitando paquetes por segundo (PPS).</td>
+        <td><strong>Casi nativo</strong>. Pares <code>veth</code> sobre Linux Bridge o redes Overlay (VXLAN); en modo <code>--network host</code> iguala el rendimiento físico de la NIC.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>5. Criterios de Selección según Escala Organizacional</h2>
+  <ul>
+    <li><strong>Estaciones de desarrollo, PyMEs y docencia:</strong> Los <strong>Hipervisores Tipo 2</strong> (VirtualBox, VMware Workstation) son idóneos por su facilidad de instalación sobre equipos de escritorio existentes, snapshots rápidos y bajo costo.</li>
+    <li><strong>Mediana empresa y servidores departamentales:</strong> Los <strong>Hipervisores Tipo 1 abiertos o gratuitos</strong> (Proxmox VE, Hyper-V Server) permiten consolidar múltiples servidores (DNS, Web, ERP, Base de Datos) en un solo hardware con copias de seguridad programadas y aislamiento total entre cargas Linux y Windows.</li>
+    <li><strong>Centros de datos, banca y nube pública/privada:</strong> Se combinan clústeres <strong>Tipo 1 empresariales</strong> (VMware ESXi/vSphere o Proxmox + Ceph) para garantizar Alta Disponibilidad (HA) y migración en vivo, junto con plataformas de <strong>contenedores</strong> (Kubernetes/Docker) para escalar microservicios en segundos.</li>
+  </ul>
+
+  <div class="footer-note">
+    Administración de Servidores &bull; Ingeniería en Informática &bull; Unidad 5: Virtualización
+  </div>
+</body>
+</html>

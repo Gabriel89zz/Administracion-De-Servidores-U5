@@ -1,0 +1,63 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+# Tarea 5.3: Proyecto Integrador - Infraestructura Cliente/Servidor Segura
+# Servicios: DNS + DHCP (srv-infra), Web HTTPS (srv-web), BD + NFS/Samba (srv-data), Cliente (cli-test)
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "ubuntu/jammy64"
+
+  # 1. srv-infra: DNS (BIND9) + DHCP (ISC-DHCP-Server)
+  config.vm.define "srv-infra" do |infra|
+    infra.vm.hostname = "srv-infra.empresa.local"
+    infra.vm.network "private_network", ip: "10.50.0.10", virtualbox__intnet: "red_corp_u5"
+    infra.vm.provider "virtualbox" do |vb|
+      vb.name = "U5_T53_srv-infra"
+      vb.memory = 768
+      vb.cpus = 1
+    end
+    infra.vm.provision "shell", path: "scripts/provision_dns_dhcp.sh"
+  end
+
+  # 2. srv-data: Base de Datos (MariaDB) + Almacenamiento (NFSv4 + Samba)
+  config.vm.define "srv-data" do |data|
+    data.vm.hostname = "srv-data.empresa.local"
+    data.vm.network "private_network", ip: "10.50.0.30", virtualbox__intnet: "red_corp_u5"
+    data.vm.provider "virtualbox" do |vb|
+      vb.name = "U5_T53_srv-data"
+      vb.memory = 1024
+      vb.cpus = 2
+      # Disco dedicado Thin Provisioning para almacenamiento de BD y volúmenes NFS/SMB
+      disk_data = File.join(File.dirname(__FILE__), ".vagrant", "data_storage_thin.vdi")
+      unless File.exist?(disk_data)
+        vb.customize ["createmedium", "disk", "--filename", disk_data, "--size", "15360", "--format", "VDI", "--variant", "Standard"]
+      end
+      vb.customize ["storageattach", :id, "--storagectl", "SCSI", "--port", "1", "--device", "0", "--type", "hdd", "--medium", disk_data]
+    end
+    data.vm.provision "shell", path: "scripts/provision_db_storage.sh"
+  end
+
+  # 3. srv-web: Servidor Web HTTPS (Nginx + TLS + Cliente PHP/MariaDB + Cliente NFS)
+  config.vm.define "srv-web" do |web|
+    web.vm.hostname = "srv-web.empresa.local"
+    web.vm.network "public_network", use_dhcp_assigned_default_route: false
+    web.vm.network "private_network", ip: "10.50.0.20", virtualbox__intnet: "red_corp_u5"
+    web.vm.provider "virtualbox" do |vb|
+      vb.name = "U5_T53_srv-web"
+      vb.memory = 1024
+      vb.cpus = 2
+    end
+    web.vm.provision "shell", path: "scripts/provision_web_https.sh"
+  end
+
+  # 4. cli-test: Cliente de red (obtiene IP por DHCP y valida DNS, HTTPS, BD y NFS)
+  config.vm.define "cli-test" do |cli|
+    cli.vm.hostname = "cli-test.empresa.local"
+    cli.vm.network "private_network", type: "dhcp", virtualbox__intnet: "red_corp_u5"
+    cli.vm.provider "virtualbox" do |vb|
+      vb.name = "U5_T53_cli-test"
+      vb.memory = 512
+      vb.cpus = 1
+    end
+    cli.vm.provision "shell", path: "scripts/provision_client.sh"
+  end
+end

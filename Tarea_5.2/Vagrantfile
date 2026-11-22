@@ -1,0 +1,68 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+# Tarea 5.2: Despliegue multi-VM con VirtualBox (Bridged, NAT, Host-Only)
+# Incluye: asignación dinámica de vCPU/RAM, thin provisioning (VDI) y carpeta compartida.
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "ubuntu/jammy64"
+
+  # Carpeta compartida entre anfitrión y huéspedes
+  config.vm.synced_folder "./shared_data", "/mnt/shared_host", create: true
+
+  # ---------------------------------------------------------------------------
+  # VM 1: srv-gateway (Conecta red física Bridged + NAT + Red Host-Only)
+  # ---------------------------------------------------------------------------
+  config.vm.define "srv-gateway" do |gw|
+    gw.vm.hostname = "srv-gateway"
+
+    # Adaptador 1 (por defecto en Vagrant): NAT (acceso saliente a Internet)
+    # Adaptador 2: Modo Puente (Bridged) - Integración directa a la red física
+    gw.vm.network "public_network", use_dhcp_assigned_default_route: false
+
+    # Adaptador 3: Red Interna / Host-Only - Segmento privado backend
+    gw.vm.network "private_network", ip: "192.168.56.10"
+
+    gw.vm.provider "virtualbox" do |vb|
+      vb.name = "U5_T52_srv-gateway"
+      vb.memory = 1024
+      vb.cpus = 2
+      # Asignación dinámica / límite de ejecución de CPU (85%) y paravirtualización KVM
+      vb.customize ["modifyvm", :id, "--cpuexecutioncap", "85"]
+      vb.customize ["modifyvm", :id, "--paravirtprovider", "kvm"]
+      # Disco secundario con Thin Provisioning (VDI dinámico de 10 GB)
+      disk_gw = File.join(File.dirname(__FILE__), ".vagrant", "gw_thin_data.vdi")
+      unless File.exist?(disk_gw)
+        vb.customize ["createmedium", "disk", "--filename", disk_gw, "--size", "10240", "--format", "VDI", "--variant", "Standard"]
+      end
+      vb.customize ["storageattach", :id, "--storagectl", "SCSI", "--port", "1", "--device", "0", "--type", "hdd", "--medium", disk_gw]
+    end
+
+    gw.vm.provision "shell", path: "scripts/provision_gateway.sh"
+  end
+
+  # ---------------------------------------------------------------------------
+  # VM 2: srv-backend (Aislada en Red Host-Only + NAT para paquetería inicial)
+  # ---------------------------------------------------------------------------
+  config.vm.define "srv-backend" do |be|
+    be.vm.hostname = "srv-backend"
+
+    # Adaptador 2: Red Host-Only (sin acceso directo desde la red física/Bridged)
+    be.vm.network "private_network", ip: "192.168.56.20"
+
+    be.vm.provider "virtualbox" do |vb|
+      vb.name = "U5_T52_srv-backend"
+      vb.memory = 1024
+      vb.cpus = 2
+      vb.customize ["modifyvm", :id, "--cpuexecutioncap", "80"]
+      vb.customize ["modifyvm", :id, "--paravirtprovider", "kvm"]
+      # Disco secundario Thin Provisioning (VDI dinámico de 10 GB)
+      disk_be = File.join(File.dirname(__FILE__), ".vagrant", "be_thin_data.vdi")
+      unless File.exist?(disk_be)
+        vb.customize ["createmedium", "disk", "--filename", disk_be, "--size", "10240", "--format", "VDI", "--variant", "Standard"]
+      end
+      vb.customize ["storageattach", :id, "--storagectl", "SCSI", "--port", "1", "--device", "0", "--type", "hdd", "--medium", disk_be]
+    end
+
+    be.vm.provision "shell", path: "scripts/provision_backend.sh"
+  end
+end
