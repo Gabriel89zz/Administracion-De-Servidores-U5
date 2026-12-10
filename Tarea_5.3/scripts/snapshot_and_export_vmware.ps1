@@ -10,9 +10,9 @@ $VmRun   = "C:\Program Files\VMware\VMware Workstation\vmrun.exe"
 $OvfTool = "C:\Program Files\VMware\VMware Workstation\OVFTool\ovftool.exe"
 
 # AJUSTA ESTA RUTA al archivo .vmx de tu máquina virtual srv-web en VMware Workstation:
-$VmxWeb   = "$env:USERPROFILE\Documents\Virtual Machines\U5_T53_srv-web\U5_T53_srv-web.vmx"
-$IpWeb    = "10.50.0.20"
-$SshUser  = "ubuntu"   # Cambia por tu usuario Linux en la VM
+$VmxWeb   = "C:\Users\elcom\OneDrive\Documentos\Virtual Machines\U5_T53_srv-web\U5_T53_srv-web.vmx"
+$IpWeb    = "192.168.1.214"
+$SshUser  = "ichigo"   # Cambia por tu usuario Linux en la VM
 $SnapName = "snap-estable-produccion"
 $ExportDir = "$PSScriptRoot\..\exports"
 New-Item -ItemType Directory -Force -Path $ExportDir | Out-Null
@@ -31,7 +31,7 @@ Write-Host "=== 2. Verificando servicio HTTPS ANTES del fallo ===" -ForegroundCo
 curl.exe -k -s -o NUL -w "HTTP_CODE_ANTES: %{http_code}`n" "https://$IpWeb"
 
 Write-Host "=== 3. Simulando fallo crítico en Nginx dentro de srv-web ===" -ForegroundColor Yellow
-ssh "${SshUser}@${IpWeb}" "echo 'CONFIG_CORRUPTA_INVALIDA' | sudo tee /etc/nginx/sites-available/default > /dev/null && sudo systemctl restart nginx || true"
+ssh -t "${SshUser}@${IpWeb}" "sudo bash -c 'echo CONFIG_CORRUPTA_INVALIDA > /etc/nginx/sites-available/default && systemctl restart nginx' || true"
 curl.exe -k -s -o NUL -w "HTTP_CODE_FALLO: %{http_code}`n" "https://$IpWeb"
 
 Write-Host "=== 4. Restaurando Snapshot '$SnapName' ante el fallo ===" -ForegroundColor Cyan

@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presentación — Estudio Analítico de Arquitecturas de Virtualización e Hipervisores</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    /* Registro de la paleta Neo-Brutalista en Tailwind para soporte de texto, fondos y opacidades */
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'cream': '#F4F1EA',
+            'card-cream': '#FAF8F2',
+            'ink': '#0B0D12',
+            'pop-yellow': '#FBE11E',
+            'pop-blue': '#2B7FFF',
+            'pop-green': '#1EE068',
+            'pop-red': '#FF453A',
+            'pop-purple': '#8B5CF6'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Archivo Black (títulos impactantes), Space Grotesk (UI), Plus Jakarta Sans (lectura) y JetBrains Mono (código) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       SISTEMA DE DISEÑO NEO-BRUTALISTA (Inspirado en la referencia)
+       ============================================================ */
+    :root {
+      --bg-cream: #F4F1EA;
+      --card-cream: #FAF8F2;
+      --ink-black: #0B0D12;
+      --pop-yellow: #FBE11E;
+      --pop-blue: #2B7FFF;
+      --pop-green: #1EE068;
+      --pop-red: #FF453A;
+      --pop-purple: #8B5CF6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-cream);
+      color: var(--ink-black);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Archivo Black', sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    .font-heading {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Bordes y sombras sólidas Neo-Brutalistas */
+    .nb-box {
+      border: 3px solid var(--ink-black);
+      border-radius: 14px;
+      box-shadow: 5px 5px 0px var(--ink-black);
+    }
+
+    .nb-box-sm {
+      border: 2.5px solid var(--ink-black);
+      border-radius: 10px;
+      box-shadow: 3.5px 3.5px 0px var(--ink-black);
+    }
+
+    .nb-btn {
+      border: 2.5px solid var(--ink-black);
+      border-radius: 10px;
+      box-shadow: 3px 3px 0px var(--ink-black);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .nb-btn:hover:not(:disabled) {
+      transform: translate(-1.5px, -1.5px);
+      box-shadow: 5px 5px 0px var(--ink-black);
+    }
+
+    .nb-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink-black);
+    }
+
+    .nb-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Colores de bloques */
+    .bg-cream { background-color: var(--bg-cream); }
+    .bg-card-cream { background-color: var(--card-cream); }
+    .bg-pop-yellow { background-color: var(--pop-yellow); }
+    .bg-pop-blue { background-color: var(--pop-blue); }
+    .bg-pop-green { background-color: var(--pop-green); }
+    .bg-pop-red { background-color: var(--pop-red); }
+    .bg-ink { background-color: var(--ink-black); }
+
+    /* Colores de texto sobre fondos oscuros o de contraste */
+    .text-pop-yellow { color: var(--pop-yellow); }
+    .text-pop-blue { color: #5CA4FF; }
+    .text-pop-green { color: var(--pop-green); }
+    .text-pop-red { color: var(--pop-red); }
+    .text-cream { color: var(--bg-cream); }
+
+    /* Etiqueta de código inline */
+    .nb-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82em;
+      font-weight: 700;
+      background-color: var(--pop-yellow);
+      color: var(--ink-black);
+      border: 1.5px solid var(--ink-black);
+      border-radius: 5px;
+      padding: 1px 6px;
+      display: inline-block;
+    }
+
+    /* Animación de entrada de diapositivas */
+    .slide {
+      display: none;
+      animation: slidePopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .slide.active {
+      display: block;
+    }
+
+    @keyframes slidePopIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Patrón de cuadrícula sutil para tarjetas analíticas */
+    .grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(11, 13, 18, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(11, 13, 18, 0.06) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+
+    /* Scrollbar estilizada */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-cream);
+      border-left: 2px solid var(--ink-black);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--pop-yellow);
+      border: 2px solid var(--ink-black);
+      border-radius: 6px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--pop-red);
+    }
+
+    /* Modo Enfoque (oculta barra lateral en pantalla completa/presentación) */
+    body.focus-mode #sidebar-nav {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ============================================================
+       BARRA SUPERIOR ESTILO STUDIO NEO-BRUTALISTA
+       ============================================================ -->
+  <header class="sticky top-0 z-40 bg-cream border-b-[3px] border-[#0B0D12] px-3 sm:px-6 py-2.5">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Marca / Título -->
+      <div class="flex items-center gap-2.5">
+        <button id="mobile-menu-btn" class="lg:hidden nb-btn bg-pop-yellow p-2" aria-label="Abrir menú de diapositivas">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <div class="bg-pop-red border-2 border-[#0B0D12] rounded-lg px-2.5 py-1 shadow-[2px_2px_0px_#0B0D12] flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M4 5h16a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zm0 8h16a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1v-4a1 1 0 011-1zm2-6v2h2V7H6zm0 8v2h2v-2H6z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="font-display text-sm sm:text-lg leading-none tracking-tight">VIRTUALIZACIÓN STUDIO</div>
+          <div class="text-[11px] font-bold text-slate-700 hidden sm:block">Unidad 5 &bull; Tarea 5.1 &bull; Administración de Servidores</div>
+        </div>
+      </div>
+
+      <!-- Barra de progreso central (estilo barra de búsqueda de la referencia) -->
+      <div class="hidden md:flex items-center gap-3 bg-card-cream border-[2.5px] border-[#0B0D12] rounded-xl px-4 py-1.5 min-w-[280px] lg:min-w-[380px]">
+        <span class="font-mono-code text-xs font-bold whitespace-nowrap" id="header-slide-counter">SLIDE 1 / 8</span>
+        <div class="w-full h-3 bg-white border-2 border-[#0B0D12] rounded-full overflow-hidden">
+          <div id="top-progress-bar" class="h-full bg-pop-green transition-all duration-300" style="width: 12.5%;"></div>
+        </div>
+        <span class="font-mono-code text-xs font-bold" id="header-progress-pct">13%</span>
+      </div>
+
+      <!-- Acciones rápidas -->
+      <div class="flex items-center gap-2">
+        <button id="toggle-focus-btn" class="nb-btn bg-card-cream px-3 py-1.5 text-xs font-extrabold flex items-center gap-1.5" title="Alternar barra lateral">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+          </svg>
+          <span class="hidden sm:inline" id="focus-btn-text">Modo Enfoque</span>
+        </button>
+        <div class="hidden sm:flex items-center gap-1 bg-pop-yellow border-2 border-[#0B0D12] rounded-lg px-2.5 py-1 text-xs font-extrabold">
+          <span>&#8592; &#8594;</span>
+          <span class="hidden xl:inline ml-1">Teclas</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       CONTENEDOR PRINCIPAL (SIDEBAR AMARILLO + LIENZO DE SLIDES)
+       ============================================================ -->
+  <div class="flex-1 max-w-[1440px] w-full mx-auto flex relative">
+
+    <!-- Overlay móvil para el sidebar -->
+    <div id="mobile-overlay" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden"></div>
+
+    <!-- BARRA LATERAL AMARILLA (Icónica de la imagen de referencia) -->
+    <aside id="sidebar-nav"
+      class="fixed lg:sticky top-[58px] lg:top-[64px] left-0 z-30 h-[calc(100vh-58px)] lg:h-[calc(100vh-64px)] w-64 shrink-0 bg-pop-yellow border-r-[3px] border-[#0B0D12] p-3.5 flex flex-col justify-between overflow-y-auto transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div>
+        <div class="text-[11px] font-extrabold uppercase tracking-wider px-2 pb-2 mb-2 border-b-2 border-[#0B0D12] flex items-center justify-between">
+          <span>Índice de Diapositivas</span>
+          <span class="bg-[#0B0D12] text-white px-1.5 py-0.5 rounded text-[10px]">8</span>
+        </div>
+
+        <nav id="slide-nav-list" class="space-y-2" aria-label="Navegación de diapositivas">
+          <!-- Botones generados dinámicamente por JS -->
+        </nav>
+      </div>
+
+      <!-- Tarjeta roja inferior en sidebar (estilo "Create Something Amazing") -->
+      <div class="mt-4 nb-box-sm bg-pop-red text-[#0B0D12] p-3.5">
+        <div class="inline-flex items-center justify-center w-7 h-7 bg-[#0B0D12] text-pop-red rounded-md mb-2">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/>
+          </svg>
+        </div>
+        <div class="font-display text-sm leading-tight uppercase">Ingeniería en Informática</div>
+        <p class="text-[11px] font-bold mt-1 leading-snug">Domina hipervisores Tipo 1, Tipo 2 y Contenedores.</p>
+      </div>
+    </aside>
+
+    <!-- ÁREA DE DIAPOSITIVAS -->
+    <main id="slide-stage" class="flex-1 p-3 sm:p-5 lg:p-7 flex flex-col justify-between min-w-0">
+
+      <!-- Contenedor de las 8 Slides -->
+      <div class="w-full max-w-6xl mx-auto">
+
+        <!-- ==========================================================
+             SLIDE 1: PORTADA / DASHBOARD HERO
+             ========================================================== -->
+        <section class="slide active" data-title="1. Portada" data-icon="home">
+          <!-- Hero Banner Negro (inspirado en "Channel Dashboard") -->
+          <div class="nb-box bg-ink text-white p-5 sm:p-8 relative overflow-hidden mb-5">
+            <!-- Acento geométrico derecho -->
+            <div class="hidden md:flex absolute right-6 top-1/2 -translate-y-1/2 items-center gap-3">
+              <div class="bg-pop-blue border-[3px] border-white/20 rounded-xl p-4 -rotate-3 shadow-[5px_5px_0px_#FBE11E]">
+                <svg class="w-14 h-14 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <rect x="3" y="4" width="18" height="6" rx="1.5" fill="#FF453A" stroke="#0B0D12"/>
+                  <rect x="3" y="14" width="18" height="6" rx="1.5" fill="#1EE068" stroke="#0B0D12"/>
+                  <circle cx="7" cy="7" r="1" fill="#0B0D12"/>
+                  <circle cx="7" cy="17" r="1" fill="#0B0D12"/>
+                </svg>
+              </div>
+              <div class="bg-pop-yellow text-[#0B0D12] border-[3px] border-[#0B0D12] rounded-xl px-4 py-3 font-display text-sm leading-tight uppercase shadow-[4px_4px_0px_#FF453A]">
+                VT-x / AMD-V<br/>BARE-METAL<br/>HOSTED<br/>CONTAINERS &rarr;
+              </div>
+            </div>
+
+            <div class="relative z-10 max-w-2xl">
+              <div class="inline-flex items-center gap-2 bg-pop-red text-white border-2 border-white/25 rounded-lg px-3 py-1 text-xs font-extrabold uppercase tracking-wider mb-4">
+                <span>&#9733;</span> Unidad 5: Virtualización &bull; Tarea 5.1
+              </div>
+              <h1 class="font-display text-2xl sm:text-4xl lg:text-[42px] leading-[1.08] uppercase tracking-tight">
+                Estudio Analítico de <span class="text-pop-yellow">Arquitecturas de Virtualización</span> e Hipervisores
+              </h1>
+              <p class="text-slate-300 text-sm sm:text-base font-medium mt-3 max-w-xl">
+                Análisis técnico profundo de los principios de abstracción de hardware, clasificación de hipervisores, diagramas de arquitectura, comparativa de rendimiento y criterios de selección empresarial.
+              </p>
+            </div>
+          </div>
+
+          <!-- 4 Tarjetas KPI de Colores (Exactamente como el diseño de referencia) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
+            <!-- Amarillo -->
+            <div class="nb-box bg-pop-yellow p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-8 h-8 rounded-full bg-[#0B0D12] text-pop-yellow flex items-center justify-center font-extrabold text-sm">T1</span>
+                <span class="text-[11px] font-extrabold uppercase border-2 border-[#0B0D12] rounded-md px-2 py-0.5 bg-white">Bare-Metal</span>
+              </div>
+              <div class="text-xs font-extrabold uppercase tracking-wide">Overhead Tipo 1</div>
+              <div class="font-display text-3xl sm:text-4xl mt-1">2%–5%</div>
+              <div class="text-xs font-bold mt-2 pt-2 border-t-2 border-[#0B0D12]/20">ESXi &bull; Proxmox VE &bull; Hyper-V</div>
+            </div>
+
+            <!-- Azul -->
+            <div class="nb-box bg-pop-blue text-[#0B0D12] p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-8 h-8 rounded-full bg-[#0B0D12] text-pop-blue flex items-center justify-center font-extrabold text-sm">T2</span>
+                <span class="text-[11px] font-extrabold uppercase border-2 border-[#0B0D12] rounded-md px-2 py-0.5 bg-white">Hosted</span>
+              </div>
+              <div class="text-xs font-extrabold uppercase tracking-wide">Overhead Tipo 2</div>
+              <div class="font-display text-3xl sm:text-4xl mt-1">10%–20%</div>
+              <div class="text-xs font-bold mt-2 pt-2 border-t-2 border-[#0B0D12]/20">VirtualBox &bull; Workstation &bull; QEMU</div>
+            </div>
+
+            <!-- Verde -->
+            <div class="nb-box bg-pop-green p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-8 h-8 rounded-full bg-[#0B0D12] text-pop-green flex items-center justify-center font-extrabold text-sm">SO</span>
+                <span class="text-[11px] font-extrabold uppercase border-2 border-[#0B0D12] rounded-md px-2 py-0.5 bg-white">Kernel Shared</span>
+              </div>
+              <div class="text-xs font-extrabold uppercase tracking-wide">Overhead Contenedores</div>
+              <div class="font-display text-3xl sm:text-4xl mt-1">&lt;1%–2%</div>
+              <div class="text-xs font-bold mt-2 pt-2 border-t-2 border-[#0B0D12]/20">Docker &bull; LXC/LXD &bull; Podman</div>
+            </div>
+
+            <!-- Rojo -->
+            <div class="nb-box bg-pop-red p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-8 h-8 rounded-full bg-[#0B0D12] text-pop-red flex items-center justify-center font-extrabold text-sm">U5</span>
+                <span class="text-[11px] font-extrabold uppercase border-2 border-[#0B0D12] rounded-md px-2 py-0.5 bg-white">Competencia</span>
+              </div>
+              <div class="text-xs font-extrabold uppercase tracking-wide">Enfoque Académico</div>
+              <div class="font-display text-2xl sm:text-3xl mt-1 leading-tight">SERVIDORES</div>
+              <div class="text-xs font-bold mt-2 pt-2 border-t-2 border-[#0B0D12]/20">Conoce, implementa y gestiona</div>
+            </div>
+          </div>
+
+          <!-- Ficha de metadatos -->
+          <div class="nb-box bg-card-cream p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full">
+              <div class="bg-cream border-2 border-[#0B0D12] rounded-lg p-3">
+                <div class="text-[11px] font-extrabold uppercase text-slate-600">Materia</div>
+                <div class="font-heading font-bold text-sm sm:text-base">Administración de Servidores</div>
+              </div>
+              <div class="bg-cream border-2 border-[#0B0D12] rounded-lg p-3">
+                <div class="text-[11px] font-extrabold uppercase text-slate-600">Carrera</div>
+                <div class="font-heading font-bold text-sm sm:text-base">Ingeniería en Informática</div>
+              </div>
+              <div class="bg-cream border-2 border-[#0B0D12] rounded-lg p-3">
+                <div class="text-[11px] font-extrabold uppercase text-slate-600">Competencia</div>
+                <div class="font-heading font-bold text-sm sm:text-base">Virtualización de Servidores</div>
+              </div>
+            </div>
+            <button onclick="goToSlide(1)" class="nb-btn bg-ink text-pop-yellow px-5 py-3 font-display text-sm uppercase whitespace-nowrap w-full md:w-auto text-center">
+              Iniciar &rarr;
+            </button>
+          </div>
+        </section>
+
+        <!-- ==========================================================
+             SLIDE 2: PRINCIPIOS FUNDAMENTALES DE LA VIRTUALIZACIÓN
+             ========================================================== -->
+        <section class="slide" data-title="2. Principios" data-icon="cpu">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="inline-block bg-pop-yellow border-2 border-[#0B0D12] rounded-md px-2.5 py-0.5 text-xs font-extrabold uppercase mb-1">Sección 01</span>
+              <h2 class="font-display text-2xl sm:text-3xl uppercase">Principios Fundamentales de la Virtualización</h2>
+            </div>
+            <div class="nb-box-sm bg-card-cream px-3 py-1.5 text-xs font-extrabold">VMM / Hipervisor</div>
+          </div>
+
+          <!-- Definición central -->
+          <div class="nb-box bg-ink text-white p-5 mb-5">
+            <p class="text-sm sm:text-base leading-relaxed font-medium">
+              La virtualización de servidores es una técnica de abstracción que <span class="text-pop-yellow font-extrabold">desacopla el sistema operativo y las aplicaciones del hardware físico subyacente</span>. Un componente de software denominado <span class="bg-pop-blue text-[#0B0D12] px-1.5 py-0.5 rounded font-extrabold">Monitor de Máquina Virtual (VMM)</span> o <span class="bg-pop-green text-[#0B0D12] px-1.5 py-0.5 rounded font-extrabold">Hipervisor</span> particiona dinámicamente ciclos de CPU, RAM, almacenamiento y red para presentar múltiples Máquinas Virtuales (VM) aisladas e independientes.
+            </p>
+          </div>
+
+          <!-- 3 Pilares Tecnológicos -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Pilar 1 -->
+            <div class="nb-box bg-card-cream overflow-hidden flex flex-col">
+              <div class="bg-pop-yellow border-b-[3px] border-[#0B0D12] p-4 flex items-center justify-between">
+                <h3 class="font-display text-base uppercase leading-tight">1. Asistencia por Hardware</h3>
+                <span class="font-mono-code text-xs font-bold bg-[#0B0D12] text-pop-yellow px-2 py-1 rounded">Ring -1</span>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                <p class="text-sm leading-relaxed">
+                  <strong>Intel VT-x / AMD-V:</strong> La arquitectura x86 clásica tenía <strong>17 instrucciones sensibles no privilegiadas</strong> que impedían la virtualización pura en <em>Ring 0</em>.
+                </p>
+                <div class="bg-cream border-2 border-[#0B0D12] rounded-lg p-3 text-xs leading-relaxed">
+                  Añaden un nivel superior (<strong>Ring -1 / VMX Root Mode</strong>) para el hipervisor, permitiendo que el SO invitado ejecute su kernel en <strong>Ring 0</strong> de forma nativa sin traducción binaria costosa.
+                </div>
+              </div>
+            </div>
+
+            <!-- Pilar 2 -->
+            <div class="nb-box bg-card-cream overflow-hidden flex flex-col">
+              <div class="bg-pop-blue border-b-[3px] border-[#0B0D12] p-4 flex items-center justify-between">
+                <h3 class="font-display text-base uppercase leading-tight">2. Memoria en Dos Niveles</h3>
+                <span class="font-mono-code text-xs font-bold bg-[#0B0D12] text-pop-blue px-2 py-1 rounded">EPT / RVI</span>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                <p class="text-sm leading-relaxed">
+                  <strong>Extended Page Tables (Intel)</strong> y <strong>Rapid Virtualization Indexing (AMD)</strong> aceleran por hardware la traducción de direcciones de memoria.
+                </p>
+                <!-- Flujo visual GVA -> GPA -> HPA -->
+                <div class="bg-cream border-2 border-[#0B0D12] rounded-lg p-3">
+                  <div class="text-[11px] font-extrabold uppercase mb-2 text-center">Traducción Acelerada</div>
+                  <div class="flex items-center justify-between gap-1 text-center font-mono-code text-xs font-bold">
+                    <span class="bg-pop-blue border-2 border-[#0B0D12] rounded px-2 py-1 flex-1">GVA</span>
+                    <span>&rarr;</span>
+                    <span class="bg-pop-yellow border-2 border-[#0B0D12] rounded px-2 py-1 flex-1">GPA</span>
+                    <span>&rarr;</span>
+                    <span class="bg-pop-green border-2 border-[#0B0D12] rounded px-2 py-1 flex-1">HPA</span>
+                  </div>
+                  <p class="text-[11px] font-semibold mt-2 text-center">Reduce drásticamente los fallos de TLB (<em>VM Exits</em>).</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pilar 3 -->
+            <div class="nb-box bg-card-cream overflow-hidden flex flex-col">
+              <div class="bg-pop-green border-b-[3px] border-[#0B0D12] p-4 flex items-center justify-between">
+                <h3 class="font-display text-base uppercase leading-tight">3. Paravirtualización y E/S</h3>
+                <span class="font-mono-code text-xs font-bold bg-[#0B0D12] text-pop-green px-2 py-1 rounded">VirtIO</span>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                <p class="text-sm leading-relaxed">
+                  Evita emular hardware obsoleto (Intel e1000 o IDE). Los drivers paravirtualizados (<span class="nb-code">virtio-net</span>, <span class="nb-code">virtio-blk</span>, <span class="nb-code">vmxnet3</span>) usan colas compartidas en memoria (<em>ring buffers</em>).
+                </p>
+                <div class="bg-cream border-2 border-[#0B0D12] rounded-lg p-3 text-xs leading-relaxed">
+                  <strong>SR-IOV:</strong> Divide una NIC física en múltiples <strong>Funciones Virtuales (VF) PCIe</strong> asignadas directamente a las VMs para máximo rendimiento.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================================
+             SLIDE 3: HIPERVISORES TIPO 1 (BARE-METAL)
+             ========================================================== -->
+        <section class="slide" data-title="3. Tipo 1 (Bare-Metal)" data-icon="server">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="inline-block bg-pop-yellow border-2 border-[#0B0D12] rounded-md px-2.5 py-0.5 text-xs font-extrabold uppercase mb-1">Sección 02.1</span>
+              <h2 class="font-display text-2xl sm:text-3xl uppercase">Hipervisores Tipo 1 (Bare-Metal)</h2>
+            </div>
+            <span class="nb-box-sm bg-pop-green px-3 py-1 text-xs font-extrabold uppercase">Mínima Latencia &bull; Máxima Seguridad</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Columna izquierda: Explicación y plataformas -->
+            <div class="lg:col-span-6 space-y-3.5">
+              <div class="nb-box bg-card-cream p-4">
+                <p class="text-sm leading-relaxed font-medium">
+                  Se instalan <strong>directamente sobre el hardware físico</strong> del servidor, actuando como microkernel/planificador y gestor de VMs. Al eliminar un SO anfitrión generalista, reducen la superficie de ataque y la latencia de E/S.
+                </p>
+              </div>
+
+              <div class="nb-box-sm bg-pop-yellow p-3.5">
+                <div class="flex items-center justify-between mb-1">
+                  <h3 class="font-display text-base uppercase">VMware ESXi</h3>
+                  <span class="text-[11px] font-mono-code font-bold bg-[#0B0D12] text-white px-2 py-0.5 rounded">VMkernel</span>
+                </div>
+                <p class="text-xs sm:text-sm font-medium">Estándar corporativo basado en microkernel propietario. Ecosistema <strong>vSphere</strong>: vMotion, DRS, HA y almacenamiento VMFS.</p>
+              </div>
+
+              <div class="nb-box-sm bg-pop-blue p-3.5">
+                <div class="flex items-center justify-between mb-1">
+                  <h3 class="font-display text-base uppercase">Proxmox VE</h3>
+                  <span class="text-[11px] font-mono-code font-bold bg-[#0B0D12] text-white px-2 py-0.5 rounded">KVM + LXC</span>
+                </div>
+                <p class="text-xs sm:text-sm font-medium">Código abierto sobre Debian Linux con kernel modificado. Integra <strong>Ceph/ZFS</strong> y clústeres de Alta Disponibilidad (HA) desde su interfaz web.</p>
+              </div>
+
+              <div class="nb-box-sm bg-pop-green p-3.5">
+                <div class="flex items-center justify-between mb-1">
+                  <h3 class="font-display text-base uppercase">Microsoft Hyper-V Server</h3>
+                  <span class="text-[11px] font-mono-code font-bold bg-[#0B0D12] text-white px-2 py-0.5 rounded">Top-Level</span>
+                </div>
+                <p class="text-xs sm:text-sm font-medium">Basado en microkernel Windows. La partición padre gestiona drivers y administración vía <strong>PowerShell / Windows Admin Center (WAC)</strong>.</p>
+              </div>
+            </div>
+
+            <!-- Columna derecha: Diagrama Neo-Brutalista Tipo 1 -->
+            <div class="lg:col-span-6 nb-box bg-card-cream grid-bg p-4 sm:p-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display text-sm sm:text-base uppercase">Diagrama: Arquitectura Tipo 1</h3>
+                <span class="bg-[#0B0D12] text-pop-yellow font-mono-code text-[11px] px-2 py-0.5 rounded">BARE-METAL</span>
+              </div>
+
+              <svg viewBox="0 0 600 310" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg" font-family="Plus Jakarta Sans, sans-serif">
+                <!-- VMs -->
+                <!-- VM 1 -->
+                <rect x="18" y="18" width="176" height="128" rx="10" fill="#0B0D12"/>
+                <rect x="14" y="14" width="176" height="128" rx="10" fill="#FAF8F2" stroke="#0B0D12" stroke-width="3"/>
+                <rect x="24" y="24" width="156" height="24" rx="6" fill="#FBE11E" stroke="#0B0D12" stroke-width="2"/>
+                <text x="102" y="40" fill="#0B0D12" font-size="11" font-weight="800" text-anchor="middle">VM 1: Servidor Web</text>
+                <rect x="24" y="56" width="156" height="32" rx="6" fill="#FFFFFF" stroke="#0B0D12" stroke-width="2"/>
+                <text x="102" y="76" fill="#0B0D12" font-size="11" font-weight="700" text-anchor="middle">App + Bins/Libs</text>
+                <rect x="24" y="96" width="156" height="36" rx="6" fill="#2B7FFF" stroke="#0B0D12" stroke-width="2"/>
+                <text x="102" y="118" fill="#0B0D12" font-size="11" font-weight="800" text-anchor="middle">Guest OS (Ubuntu)</text>
+
+                <!-- VM 2 -->
+                <rect x="216" y="18" width="176" height="128" rx="10" fill="#0B0D12"/>
+                <rect x="212" y="14" width="176" height="128" rx="10" fill="#FAF8F2" stroke="#0B0D12" stroke-width="3"/>
+                <rect x="222" y="24" width="156" height="24" rx="6" fill="#1EE068" stroke="#0B0D12" stroke-width="2"/>
+                <text x="300" y="40" fill="#0B0D12" font-size="11" font-weight="800" text-anchor="middle">VM 2: Base de Datos</text>
+                <rect x="222" y="56" width="156" height="32" rx="6" fill="#FFFFFF" stroke="#0B0D12" stroke-width="2"/>
+                <text x="300" y="76" fill="#0B0D12" font-size="11" font-weight="700" text-anchor="middle">MariaDB + Storage</text>
+                <rect x="222" y="96" width="156" height="36" rx="6" fill="#2B7FFF" stroke="#0B0D12" stroke-width="2"/>
+                <text x="300" y="118" fill="#0B0D12" font-size="11" font-weight="800" text-anchor="middle">Guest OS (RHEL/Rocky)</text>
+
+                <!-- VM 3 -->
+                <rect x="414" y="18" width="176" height="128" rx="10" fill="#0B0D12"/>
+                <rect x="410" y="14" width="176" height="128" rx="10" fill="#FAF8F2" stroke="#0B0D12" stroke-width="3"/>
+                <rect x="420" y="24" width="156" height="24" rx="6" fill="#FF453A" stroke="#0B0D12" stroke-width="2"/>
+                <text x="498" y="40" fill="#0B0D12" font-size="11" font-weight="800" text-anchor="middle">VM 3: Active Directory</text>
+                <rect x="420" y="56" width="156" height="32" rx="6" fill="#FFFFFF" stroke="#0B0D12" stroke-width="2"/>
+                <text x="498" y="76" fill="#0B0D12" font-size="11" font-weight="700" text-anchor="middle">AD DS + DNS</text>
+                <rect x="420" y="96" width="156" height="36" rx="6" fill="#2B7FFF" stroke="#0B0D12" stroke-width="2"/>
+                <text x="498" y="118" fill="#0B0D12" font-size="11" font-weight="800" text-anchor="middle">Guest OS (Win Server)</text>
+
+                <!-- Hipervisor Tipo 1 -->
+                <rect x="18" y="168" width="572" height="54" rx="10" fill="#0B0D12"/>
+                <rect x="14" y="164" width="572" height="54" rx="10" fill="#FBE11E" stroke="#0B0D12" stroke-width="3"/>
+                <text x="300" y="188" fill="#0B0D12" font-size="13.5" font-weight="800" text-anchor="middle">HIPERVISOR TIPO 1 BARE-METAL (Ring -1)</text>
+                <text x="300" y="206" fill="#0B0D12" font-size="11" font-weight="700" text-anchor="middle">VMware ESXi &bull; Proxmox VE &bull; Microsoft Hyper-V Server</text>
+
+                <!-- Hardware Físico -->
+                <rect x="18" y="240" width="572" height="54" rx="10" fill="#FF453A"/>
+                <rect x="14" y="236" width="572" height="54" rx="10" fill="#0B0D12" stroke="#0B0D12" stroke-width="3"/>
+                <text x="300" y="260" fill="#FFFFFF" font-size="13" font-weight="800" text-anchor="middle">HARDWARE FÍSICO DEL SERVIDOR</text>
+                <text x="300" y="278" fill="#FBE11E" font-size="11" font-weight="700" text-anchor="middle">CPU VT-x/AMD-V &bull; RAM ECC &bull; NIC 10GbE &bull; NVMe / SAN</text>
+              </svg>
+
+              <div class="mt-3 bg-pop-yellow/40 border-2 border-[#0B0D12] rounded-lg p-2.5 text-xs font-bold text-center">
+                Sin SO anfitrión intermedio &rarr; Acceso directo a CPU, RAM y dispositivos PCIe.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================================
+             SLIDE 4: HIPERVISORES TIPO 2 (HOSTED) + MATIZ KVM/QEMU
+             ========================================================== -->
+        <section class="slide" data-title="4. Tipo 2 (Hosted)" data-icon="laptop">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="inline-block bg-pop-blue border-2 border-[#0B0D12] rounded-md px-2.5 py-0.5 text-xs font-extrabold uppercase mb-1">Sección 02.2</span>
+              <h2 class="font-display text-2xl sm:text-3xl uppercase">Hipervisores Tipo 2 (Hosted)</h2>
+            </div>
+            <span class="nb-box-sm bg-pop-yellow px-3 py-1 text-xs font-extrabold uppercase">Desarrollo &bull; QA &bull; Docencia</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Izquierda -->
+            <div class="lg:col-span-6 space-y-3.5">
+              <div class="nb-box bg-card-cream p-4">
+                <p class="text-sm leading-relaxed font-medium">
+                  Se ejecutan como una <strong>aplicación más sobre un SO anfitrión</strong> convencional (Windows, Linux o macOS), el cual conserva el control del hardware, planificación de procesos y drivers.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="nb-box-sm bg-card-cream p-3.5">
+                  <div class="inline-block bg-pop-blue border-2 border-[#0B0D12] rounded px-2 py-0.5 text-[11px] font-extrabold mb-1.5">MULTIPLATAFORMA</div>
+                  <h3 class="font-display text-sm uppercase">Oracle VM VirtualBox</h3>
+                  <p class="text-xs font-medium mt-1 leading-relaxed">Ideal para laboratorios y docencia. Soporta VDI/VMDK/VHD, snapshots y redes NAT, Bridge y Host-Only.</p>
+                </div>
+
+                <div class="nb-box-sm bg-card-cream p-3.5">
+                  <div class="inline-block bg-pop-green border-2 border-[#0B0D12] rounded px-2 py-0.5 text-[11px] font-extrabold mb-1.5">INGENIERÍA / QA</div>
+                  <h3 class="font-display text-sm uppercase">VMware Workstation</h3>
+                  <p class="text-xs font-medium mt-1 leading-relaxed">Estaciones de trabajo con redes virtuales avanzadas y compatibilidad directa con ESXi.</p>
+                </div>
+              </div>
+
+              <!-- Callout destacado: Matiz KVM/QEMU -->
+              <div class="nb-box bg-pop-red p-4">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="bg-[#0B0D12] text-pop-yellow font-mono-code text-[11px] font-bold px-2 py-0.5 rounded">MATIZ ARQUITECTÓNICO</span>
+                  <h3 class="font-display text-sm uppercase">¿Dónde encaja KVM / QEMU?</h3>
+                </div>
+                <p class="text-xs sm:text-sm font-semibold leading-relaxed">
+                  Académicamente suele estudiarse en entornos hospedados cuando corre sobre Linux de escritorio; sin embargo, técnicamente <strong>KVM</strong> (<em>Kernel-based Virtual Machine</em>) es un módulo que convierte al kernel Linux en un hipervisor con comportamiento <strong>Tipo 1</strong> (acceso directo a VT-x/AMD-V en Ring -1), mientras <strong>QEMU</strong> opera en espacio de usuario emulando dispositivos de E/S y placa base virtual.
+                </p>
+              </div>
+            </div>
+
+            <!-- Derecha: Diagrama Tipo 2 -->
+            <div class="lg:col-span-6 nb-box bg-card-cream grid-bg p-4 sm:p-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display text-sm sm:text-base uppercase">Diagrama: Arquitectura Tipo 2</h3>
+                <span class="bg-[#0B0D12] text-pop-blue font-mono-code text-[11px] px-2 py-0.5 rounded">HOSTED</span>
+              </div>
+
+              <svg viewBox="0 0 600 335" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg" font-family="Plus Jakarta Sans, sans-serif">
+                <!-- VM 1 -->
+                <rect x="18" y="16" width="184" height="114" rx="10" fill="#0B0D12"/>
+                <rect x="14" y="12" width="184" height="114" rx="10" fill="#FAF8F2" stroke="#0B0D12" stroke-width="3"/>
+                <rect x="24" y="22" width="164" height="22" rx="5" fill="#FBE11E" stroke="#0B0D12" stroke-width="2"/>
+                <text x="106" y="37" fill="#0B0D12" font-size="10.5" font-weight="800" text-anchor="middle">VM 1: Lab Linux</text>
+                <rect x="24" y="51" width="164" height="28" rx="5" fill="#FFFFFF" stroke="#0B0D12" stroke-width="2"/>
+                <text x="106" y="69" fill="#0B0D12" font-size="10.5" font-weight="700" text-anchor="middle">Servicios + App</text>
+                <rect x="24" y="86" width="164" height="30" rx="5" fill="#2B7FFF" stroke="#0B0D12" stroke-width="2"/>
+                <text x="106" y="105" fill="#0B0D12" font-size="10.5" font-weight="800" text-anchor="middle">Guest OS (Debian 12)</text>
+
+                <!-- VM 2 -->
+                <rect x="218" y="16" width="184" height="114" rx="10" fill="#0B0D12"/>
+                <rect x="214" y="12" width="184" height="114" rx="10" fill="#FAF8F2" stroke="#0B0D12" stroke-width="3"/>
+                <rect x="224" y="22" width="164" height="22" rx="5" fill="#1EE068" stroke="#0B0D12" stroke-width="2"/>
+                <text x="306" y="37" fill="#0B0D12" font-size="10.5" font-weight="800" text-anchor="middle">VM 2: Pruebas Red</text>
+                <rect x="224" y="51" width="164" height="28" rx="5" fill="#FFFFFF" stroke="#0B0D12" stroke-width="2"/>
+                <text x="306" y="69" fill="#0B0D12" font-size="10.5" font-weight="700" text-anchor="middle">Nginx + BIND9</text>
+                <rect x="224" y="86" width="164" height="30" rx="5" fill="#2B7FFF" stroke="#0B0D12" stroke-width="2"/>
+                <text x="306" y="105" fill="#0B0D12" font-size="10.5" font-weight="800" text-anchor="middle">Guest OS (Ubuntu 24.04)</text>
+
+                <!-- Apps Nativas -->
+                <rect x="418" y="144" width="172" height="50" rx="10" fill="#0B0D12"/>
+                <rect x="414" y="140" width="172" height="50" rx="10" fill="#FAF8F2" stroke="#0B0D12" stroke-width="3"/>
+                <text x="500" y="162" fill="#0B0D12" font-size="11" font-weight="800" text-anchor="middle">Apps Nativas</text>
+                <text x="500" y="178" fill="#475569" font-size="10" font-weight="700" text-anchor="middle">(IDE, Navegador)</text>
+
+                <!-- Hipervisor Tipo 2 -->
+                <rect x="18" y="144" width="384" height="50" rx="10" fill="#0B0D12"/>
+                <rect x="14" y="140" width="384" height="50" rx="10" fill="#2B7FFF" stroke="#0B0D12" stroke-width="3"/>
+                <text x="206" y="162" fill="#0B0D12" font-size="12.5" font-weight="800" text-anchor="middle">HIPERVISOR TIPO 2 (App de Usuario)</text>
+                <text x="206" y="179" fill="#FFFFFF" font-size="10.5" font-weight="700" text-anchor="middle">VirtualBox &bull; VMware Workstation</text>
+
+                <!-- SO Anfitrión -->
+                <rect x="18" y="210" width="572" height="48" rx="10" fill="#0B0D12"/>
+                <rect x="14" y="206" width="572" height="48" rx="10" fill="#FF453A" stroke="#0B0D12" stroke-width="3"/>
+                <text x="300" y="227" fill="#0B0D12" font-size="12.5" font-weight="800" text-anchor="middle">SISTEMA OPERATIVO ANFITRIÓN (HOST OS)</text>
+                <text x="300" y="244" fill="#FFFFFF" font-size="10.5" font-weight="700" text-anchor="middle">Windows 11 &bull; Ubuntu Desktop &bull; macOS</text>
+
+                <!-- Hardware -->
+                <rect x="18" y="274" width="572" height="46" rx="10" fill="#FBE11E"/>
+                <rect x="14" y="270" width="572" height="46" rx="10" fill="#0B0D12" stroke="#0B0D12" stroke-width="3"/>
+                <text x="300" y="298" fill="#FFFFFF" font-size="12.5" font-weight="800" text-anchor="middle">HARDWARE FÍSICO (Estación de Trabajo / Servidor Host)</text>
+              </svg>
+
+              <div class="mt-3 bg-pop-blue/25 border-2 border-[#0B0D12] rounded-lg p-2.5 text-xs font-bold text-center">
+                Capa extra de SO anfitrión &rarr; Mayor sobrecarga (10%–20%), pero instalación inmediata.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================================
+             SLIDE 5: CONTENEDORES DE SISTEMA OPERATIVO
+             ========================================================== -->
+        <section class="slide" data-title="5. Contenedores SO" data-icon="box">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="inline-block bg-pop-green border-2 border-[#0B0D12] rounded-md px-2.5 py-0.5 text-xs font-extrabold uppercase mb-1">Sección 02.3</span>
+              <h2 class="font-display text-2xl sm:text-3xl uppercase">Contenedores de Sistema Operativo</h2>
+            </div>
+            <span class="nb-box-sm bg-ink text-pop-green px-3 py-1 text-xs font-extrabold uppercase">Sin Kernel Invitado &bull; &lt;2% Overhead</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Izquierda -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="nb-box bg-card-cream p-4">
+                <p class="text-sm leading-relaxed font-medium">
+                  A diferencia de los hipervisores, los contenedores <strong>no virtualizan hardware</strong> ni ejecutan un kernel independiente por instancia. Comparten el <strong>mismo kernel del SO anfitrión</strong>.
+                </p>
+              </div>
+
+              <!-- Namespaces + cgroups -->
+              <div class="nb-box-sm bg-pop-green p-4">
+                <h3 class="font-display text-base uppercase mb-2">Mecanismos Nativos del Kernel Linux</h3>
+                <ul class="space-y-2 text-xs sm:text-sm font-semibold">
+                  <li class="bg-white border-2 border-[#0B0D12] rounded-lg p-2.5">
+                    <span class="font-display uppercase text-xs block">Namespaces</span>
+                    Aislamiento de visibilidad: procesos (PID), red (NET), sistema de archivos (MNT) y usuarios (USER).
+                  </li>
+                  <li class="bg-white border-2 border-[#0B0D12] rounded-lg p-2.5">
+                    <span class="font-display uppercase text-xs block">cgroups (Control Groups)</span>
+                    Cuotas y límites estrictos de CPU, memoria RAM e IOPS por contenedor.
+                  </li>
+                </ul>
+              </div>
+
+              <!-- Herramientas -->
+              <div class="nb-box-sm bg-pop-yellow p-4">
+                <div class="text-xs font-extrabold uppercase mb-2">Ejemplos Representativos</div>
+                <div class="flex flex-wrap gap-2">
+                  <span class="bg-[#0B0D12] text-pop-yellow font-display text-xs px-3 py-1.5 rounded-lg">Docker</span>
+                  <span class="bg-[#0B0D12] text-pop-green font-display text-xs px-3 py-1.5 rounded-lg">LXC / LXD</span>
+                  <span class="bg-[#0B0D12] text-pop-blue font-display text-xs px-3 py-1.5 rounded-lg">Podman</span>
+                  <span class="bg-white border-2 border-[#0B0D12] text-[#0B0D12] font-display text-xs px-3 py-1.5 rounded-lg">containerd</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Derecha: Diagrama Contenedores -->
+            <div class="lg:col-span-7 nb-box bg-card-cream grid-bg p-4 sm:p-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display text-sm sm:text-base uppercase">Diagrama: Contenedores de SO</h3>
+                <span class="bg-[#0B0D12] text-pop-green font-mono-code text-[11px] px-2 py-0.5 rounded">LIGHTWEIGHT</span>
+              </div>
+
+              <svg viewBox="0 0 600 295" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg" font-family="Plus Jakarta Sans, sans-serif">
+                <!-- Contenedor 1 -->
+                <rect x="20" y="18" width="174" height="82" rx="10" fill="#0B0D12"/>
+                <rect x="16" y="14" width="174" height="82" rx="10" fill="#FAF8F2" stroke="#0B0D12" stroke-width="3"/>
+                <rect x="26" y="24" width="154" height="24" rx="6" fill="#FBE11E" stroke="#0B0D12" stroke-width="2"/>
+                <text x="103" y="40" fill="#0B0D12" font-size="11" font-weight="800" text-anchor="middle">Contenedor 1: API</text>
+                <text x="103" y="70" fill="#0B0D12" font-size="11" font-weight="700" text-anchor="middle">Bins/Libs + Node.js</text>
+
+                <!-- Contenedor 2 -->
+                <rect x="216" y="18" width="174" height="82" rx="10" fill="#0B0D12"/>
+                <rect x="212" y="14" width="174" height="82" rx="10" fill="#FAF8F2" stroke="#0B0D12" stroke-width="3"/>
+                <rect x="222" y="24" width="154" height="24" rx="6" fill="#2B7FFF" stroke="#0B0D12" stroke-width="2"/>
+                <text x="299" y="40" fill="#0B0D12" font-size="11" font-weight="800" text-anchor="middle">Contenedor 2: Proxy</text>
+                <text x="299" y="70" fill="#0B0D12" font-size="11" font-weight="700" text-anchor="middle">Bins/Libs + Nginx</text>
+
+                <!-- Contenedor 3 -->
+                <rect x="412" y="18" width="174" height="82" rx="10" fill="#0B0D12"/>
+                <rect x="408" y="14" width="174" height="82" rx="10" fill="#FAF8F2" stroke="#0B0D12" stroke-width="3"/>
+                <rect x="418" y="24" width="154" height="24" rx="6" fill="#FF453A" stroke="#0B0D12" stroke-width="2"/>
+                <text x="495" y="40" fill="#0B0D12" font-size="11" font-weight="800" text-anchor="middle">Contenedor 3: Caché</text>
+                <text x="495" y="70" fill="#0B0D12" font-size="11" font-weight="700" text-anchor="middle">Bins/Libs + Redis</text>
+
+                <!-- Motor de Contenedores -->
+                <rect x="20" y="118" width="566" height="46" rx="10" fill="#0B0D12"/>
+                <rect x="16" y="114" width="566" height="46" rx="10" fill="#1EE068" stroke="#0B0D12" stroke-width="3"/>
+                <text x="299" y="142" fill="#0B0D12" font-size="12.5" font-weight="800" text-anchor="middle">MOTOR DE CONTENEDORES (Docker Engine / containerd / LXC)</text>
+
+                <!-- Kernel Compartido -->
+                <rect x="20" y="178" width="566" height="46" rx="10" fill="#0B0D12"/>
+                <rect x="16" y="174" width="566" height="46" rx="10" fill="#FBE11E" stroke="#0B0D12" stroke-width="3"/>
+                <text x="299" y="202" fill="#0B0D12" font-size="12.5" font-weight="800" text-anchor="middle">KERNEL COMPARTIDO DEL SO ANFITRIÓN (Namespaces + cgroups)</text>
+
+                <!-- Hardware -->
+                <rect x="20" y="238" width="566" height="44" rx="10" fill="#1EE068"/>
+                <rect x="16" y="234" width="566" height="44" rx="10" fill="#0B0D12" stroke="#0B0D12" stroke-width="3"/>
+                <text x="299" y="261" fill="#FFFFFF" font-size="12.5" font-weight="800" text-anchor="middle">HARDWARE FÍSICO</text>
+              </svg>
+
+              <div class="mt-3 bg-pop-green/30 border-2 border-[#0B0D12] rounded-lg p-2.5 text-xs font-bold text-center">
+                Arranque en milisegundos y alta densidad de microservicios sobre un único kernel.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================================
+             SLIDE 6: CONTRASTE VISUAL DE LAS 3 ARQUITECTURAS
+             ========================================================== -->
+        <section class="slide" data-title="6. Contraste Visual" data-icon="layers">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="inline-block bg-pop-red border-2 border-[#0B0D12] rounded-md px-2.5 py-0.5 text-xs font-extrabold uppercase mb-1">Sección 03</span>
+              <h2 class="font-display text-2xl sm:text-3xl uppercase">Contraste de Capas de Arquitectura</h2>
+            </div>
+            <span class="nb-box-sm bg-card-cream px-3 py-1 text-xs font-extrabold">De mayor aislamiento a mayor densidad</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+            <!-- Stack Tipo 1 -->
+            <div class="nb-box bg-card-cream p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="font-display text-base uppercase">Tipo 1</span>
+                  <span class="bg-pop-yellow border-2 border-[#0B0D12] rounded px-2 py-0.5 text-[11px] font-extrabold">Bare-Metal</span>
+                </div>
+                <div class="space-y-2 text-center font-bold text-xs">
+                  <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-white border-2 border-[#0B0D12] rounded-lg p-2">Apps VM 1</div>
+                    <div class="bg-white border-2 border-[#0B0D12] rounded-lg p-2">Apps VM 2</div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-pop-blue border-2 border-[#0B0D12] rounded-lg p-2">Guest OS 1</div>
+                    <div class="bg-pop-blue border-2 border-[#0B0D12] rounded-lg p-2">Guest OS 2</div>
+                  </div>
+                  <div class="bg-pop-yellow border-2 border-[#0B0D12] rounded-lg p-3 font-extrabold">HIPERVISOR TIPO 1</div>
+                  <div class="bg-ink text-white border-2 border-[#0B0D12] rounded-lg p-3 font-extrabold">HARDWARE FÍSICO</div>
+                </div>
+              </div>
+              <div class="mt-4 pt-3 border-t-2 border-[#0B0D12] text-xs font-bold flex justify-between">
+                <span>Aislamiento:</span>
+                <span class="bg-pop-green border border-[#0B0D12] px-2 rounded">TOTAL (Hardware)</span>
+              </div>
+            </div>
+
+            <!-- Stack Tipo 2 -->
+            <div class="nb-box bg-card-cream p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="font-display text-base uppercase">Tipo 2</span>
+                  <span class="bg-pop-blue border-2 border-[#0B0D12] rounded px-2 py-0.5 text-[11px] font-extrabold">Hosted</span>
+                </div>
+                <div class="space-y-2 text-center font-bold text-xs">
+                  <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-white border-2 border-[#0B0D12] rounded-lg p-2">Apps VM 1</div>
+                    <div class="bg-white border-2 border-[#0B0D12] rounded-lg p-2">Apps VM 2</div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-pop-blue border-2 border-[#0B0D12] rounded-lg p-2">Guest OS 1</div>
+                    <div class="bg-pop-blue border-2 border-[#0B0D12] rounded-lg p-2">Guest OS 2</div>
+                  </div>
+                  <div class="bg-pop-yellow border-2 border-[#0B0D12] rounded-lg p-2.5 font-extrabold">HIPERVISOR TIPO 2</div>
+                  <div class="bg-pop-red border-2 border-[#0B0D12] rounded-lg p-2.5 font-extrabold">SO ANFITRIÓN</div>
+                  <div class="bg-ink text-white border-2 border-[#0B0D12] rounded-lg p-2.5 font-extrabold">HARDWARE FÍSICO</div>
+                </div>
+              </div>
+              <div class="mt-4 pt-3 border-t-2 border-[#0B0D12] text-xs font-bold flex justify-between">
+                <span>Aislamiento:</span>
+                <span class="bg-pop-yellow border border-[#0B0D12] px-2 rounded">ALTO (Vía Host OS)</span>
+              </div>
+            </div>
+
+            <!-- Stack Contenedores -->
+            <div class="nb-box bg-card-cream p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="font-display text-base uppercase">Contenedores</span>
+                  <span class="bg-pop-green border-2 border-[#0B0D12] rounded px-2 py-0.5 text-[11px] font-extrabold">Kernel Shared</span>
+                </div>
+                <div class="space-y-2 text-center font-bold text-xs">
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <div class="bg-white border-2 border-[#0B0D12] rounded-lg p-2">API</div>
+                    <div class="bg-white border-2 border-[#0B0D12] rounded-lg p-2">Nginx</div>
+                    <div class="bg-white border-2 border-[#0B0D12] rounded-lg p-2">Redis</div>
+                  </div>
+                  <div class="bg-pop-green border-2 border-[#0B0D12] rounded-lg p-3 font-extrabold">MOTOR (Docker / LXC)</div>
+                  <div class="bg-pop-yellow border-2 border-[#0B0D12] rounded-lg p-3 font-extrabold">KERNEL COMPARTIDO</div>
+                  <div class="bg-ink text-white border-2 border-[#0B0D12] rounded-lg p-3 font-extrabold">HARDWARE FÍSICO</div>
+                </div>
+              </div>
+              <div class="mt-4 pt-3 border-t-2 border-[#0B0D12] text-xs font-bold flex justify-between">
+                <span>Aislamiento:</span>
+                <span class="bg-pop-blue border border-[#0B0D12] px-2 rounded">PROCESOS (Kernel)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel analítico de barras de Overhead (inspirado en "Top traffic sources" de la referencia) -->
+          <div class="nb-box bg-card-cream p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="font-display text-sm sm:text-base uppercase">Comparativa Visual de Sobrecarga (Overhead de Hardware)</h3>
+              <span class="text-xs font-bold bg-cream border-2 border-[#0B0D12] rounded-md px-2.5 py-0.5">Menor barra = Mayor eficiencia</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <div class="flex justify-between text-xs font-extrabold mb-1">
+                  <span>Contenedores de SO</span>
+                  <span class="font-mono-code">&lt; 1% – 2%</span>
+                </div>
+                <div class="w-full h-4 bg-white border-2 border-[#0B0D12] rounded-full overflow-hidden">
+                  <div class="h-full bg-pop-green border-r-2 border-[#0B0D12]" style="width: 10%;"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-extrabold mb-1">
+                  <span>Hipervisor Tipo 1 (Bare-Metal)</span>
+                  <span class="font-mono-code">2% – 5%</span>
+                </div>
+                <div class="w-full h-4 bg-white border-2 border-[#0B0D12] rounded-full overflow-hidden">
+                  <div class="h-full bg-pop-yellow border-r-2 border-[#0B0D12]" style="width: 24%;"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-extrabold mb-1">
+                  <span>Hipervisor Tipo 2 (Hosted)</span>
+                  <span class="font-mono-code">10% – 20%</span>
+                </div>
+                <div class="w-full h-4 bg-white border-2 border-[#0B0D12] rounded-full overflow-hidden">
+                  <div class="h-full bg-pop-red border-r-2 border-[#0B0D12]" style="width: 78%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================================
+             SLIDE 7: TABLA COMPARATIVA TÉCNICA
+             ========================================================== -->
+        <section class="slide" data-title="7. Tabla Técnica" data-icon="table">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="inline-block bg-pop-yellow border-2 border-[#0B0D12] rounded-md px-2.5 py-0.5 text-xs font-extrabold uppercase mb-1">Sección 04</span>
+              <h2 class="font-display text-2xl sm:text-3xl uppercase">Tabla Comparativa Técnica</h2>
+            </div>
+            <span class="nb-box-sm bg-card-cream px-3 py-1 text-xs font-extrabold">4 Criterios Críticos de Infraestructura</span>
+          </div>
+
+          <!-- Contenedor responsivo para tabla -->
+          <div class="nb-box bg-card-cream overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[760px]">
+                <thead>
+                  <tr class="border-b-[3px] border-[#0B0D12]">
+                    <th class="bg-ink text-white p-3.5 text-xs font-display uppercase w-[18%] border-r-[2.5px] border-[#0B0D12]">Criterio Técnico</th>
+                    <th class="bg-pop-yellow text-[#0B0D12] p-3.5 text-xs font-display uppercase w-[27.3%] border-r-[2.5px] border-[#0B0D12]">
+                      Tipo 1 (Bare-Metal)
+                      <div class="font-sans font-bold text-[11px] normal-case mt-0.5">ESXi, Proxmox VE, Hyper-V Server</div>
+                    </th>
+                    <th class="bg-pop-blue text-[#0B0D12] p-3.5 text-xs font-display uppercase w-[27.3%] border-r-[2.5px] border-[#0B0D12]">
+                      Tipo 2 (Hosted)
+                      <div class="font-sans font-bold text-[11px] normal-case mt-0.5">VirtualBox, Workstation, QEMU</div>
+                    </th>
+                    <th class="bg-pop-green text-[#0B0D12] p-3.5 text-xs font-display uppercase w-[27.4%]">
+                      Contenedores de SO
+                      <div class="font-sans font-bold text-[11px] normal-case mt-0.5">Docker, LXC/LXD, Podman</div>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="text-xs sm:text-[13px] leading-snug divide-y-[2.5px] divide-[#0B0D12]">
+                  <tr>
+                    <td class="p-3.5 font-extrabold bg-cream border-r-[2.5px] border-[#0B0D12]">Sobrecarga de hardware (Overhead)</td>
+                    <td class="p-3.5 border-r-[2.5px] border-[#0B0D12]"><strong>Muy baja (2%–5%).</strong> Acceso directo a CPU/RAM por VT-x/AMD-V y EPT sin SO anfitrión intermedio.</td>
+                    <td class="p-3.5 border-r-[2.5px] border-[#0B0D12]"><strong>Media-Alta (10%–20%).</strong> El SO anfitrión consume RAM/CPU base e introduce cambios de contexto extra en E/S.</td>
+                    <td class="p-3.5"><strong>Mínima (&lt;1%–2%).</strong> Sin emulación de hardware ni kernel invitado; ejecución directa sobre el kernel host.</td>
+                  </tr>
+                  <tr class="bg-white/60">
+                    <td class="p-3.5 font-extrabold bg-cream border-r-[2.5px] border-[#0B0D12]">Administración de memoria (Overcommit / Ballooning)</td>
+                    <td class="p-3.5 border-r-[2.5px] border-[#0B0D12]"><strong>Avanzada.</strong> Overcommit seguro vía <em>Memory Ballooning</em> (<span class="nb-code">virtio-balloon</span>, <span class="nb-code">vmmemctl</span>), TPS/KSM y compresión.</td>
+                    <td class="p-3.5 border-r-[2.5px] border-[#0B0D12]"><strong>Limitada.</strong> Depende del asignador del SO anfitrión; el overcommit agresivo causa <em>swapping</em> en disco y degradación.</td>
+                    <td class="p-3.5"><strong>Dinámica por cgroups.</strong> La RAM libre vuelve de inmediato al host; admite límites duros (<span class="nb-code">--memory</span>).</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3.5 font-extrabold bg-cream border-r-[2.5px] border-[#0B0D12]">Soporte de almacenamiento compartido</td>
+                    <td class="p-3.5 border-r-[2.5px] border-[#0B0D12]"><strong>Nativo y empresarial.</strong> VMFS, NFSv4, iSCSI, Fibre Channel, Ceph RBD, vSAN y CSV; habilita <em>Live Migration</em> (vMotion).</td>
+                    <td class="p-3.5 border-r-[2.5px] border-[#0B0D12]"><strong>Básico / Local.</strong> Discos virtuales locales (VDI, VMDK, VHDX) y carpetas compartidas; iSCSI/NFS se configura dentro del guest.</td>
+                    <td class="p-3.5"><strong>Volúmenes desacoplados.</strong> Plugins CSI, bind mounts, NFS/CephFS y almacenamiento cloud persistente.</td>
+                  </tr>
+                  <tr class="bg-white/60">
+                    <td class="p-3.5 font-extrabold bg-cream border-r-[2.5px] border-[#0B0D12]">Rendimiento de red</td>
+                    <td class="p-3.5 border-r-[2.5px] border-[#0B0D12]"><strong>Óptimo.</strong> Switches dedicados (vSwitch/OVS), <span class="nb-code">vmxnet3</span>/<span class="nb-code">virtio-net</span>, VLAN 802.1Q, LACP y bypass <em>SR-IOV</em>.</td>
+                    <td class="p-3.5 border-r-[2.5px] border-[#0B0D12]"><strong>Moderado.</strong> El tráfico cruza la pila TCP/IP del host (NAT/Bridge), aumentando latencia y limitando PPS.</td>
+                    <td class="p-3.5"><strong>Casi nativo.</strong> Pares <span class="nb-code">veth</span> sobre Linux Bridge o Overlay (VXLAN); <span class="nb-code">--network host</span> iguala la NIC física.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================================
+             SLIDE 8: CRITERIOS DE SELECCIÓN + BANNER DE CIERRE
+             ========================================================== -->
+        <section class="slide" data-title="8. Selección y Cierre" data-icon="award">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="inline-block bg-pop-green border-2 border-[#0B0D12] rounded-md px-2.5 py-0.5 text-xs font-extrabold uppercase mb-1">Sección 05</span>
+              <h2 class="font-display text-2xl sm:text-3xl uppercase">Criterios de Selección por Escala</h2>
+            </div>
+            <span class="nb-box-sm bg-pop-yellow px-3 py-1 text-xs font-extrabold uppercase">Guía de Decisión TI</span>
+          </div>
+
+          <!-- 3 Escalas Organizacionales -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
+            <!-- Nivel 1 -->
+            <div class="nb-box bg-card-cream overflow-hidden flex flex-col">
+              <div class="bg-pop-blue border-b-[3px] border-[#0B0D12] p-4">
+                <div class="text-[11px] font-mono-code font-bold bg-[#0B0D12] text-pop-blue inline-block px-2 py-0.5 rounded mb-1">ESCALA 01</div>
+                <h3 class="font-display text-lg uppercase leading-tight">Desarrollo, PyMEs y Docencia</h3>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                <p class="text-sm font-medium leading-relaxed">
+                  Los <strong>Hipervisores Tipo 2</strong> (VirtualBox, VMware Workstation) son idóneos por su facilidad de instalación sobre equipos de escritorio existentes, <em>snapshots</em> rápidos y bajo costo operativo.
+                </p>
+                <div class="bg-pop-blue/20 border-2 border-[#0B0D12] rounded-lg p-2.5 text-xs font-extrabold">
+                  Recomendación: VirtualBox / VMware Workstation
+                </div>
+              </div>
+            </div>
+
+            <!-- Nivel 2 -->
+            <div class="nb-box bg-card-cream overflow-hidden flex flex-col">
+              <div class="bg-pop-yellow border-b-[3px] border-[#0B0D12] p-4">
+                <div class="text-[11px] font-mono-code font-bold bg-[#0B0D12] text-pop-yellow inline-block px-2 py-0.5 rounded mb-1">ESCALA 02</div>
+                <h3 class="font-display text-lg uppercase leading-tight">Mediana Empresa y Departamentales</h3>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                <p class="text-sm font-medium leading-relaxed">
+                  Los <strong>Hipervisores Tipo 1 abiertos o gratuitos</strong> (Proxmox VE, Hyper-V Server) consolidan múltiples servidores (DNS, Web, ERP, BD) en un solo hardware con backups programados y aislamiento Linux/Windows.
+                </p>
+                <div class="bg-pop-yellow/40 border-2 border-[#0B0D12] rounded-lg p-2.5 text-xs font-extrabold">
+                  Recomendación: Proxmox VE / Hyper-V Server
+                </div>
+              </div>
+            </div>
+
+            <!-- Nivel 3 -->
+            <div class="nb-box bg-card-cream overflow-hidden flex flex-col">
+              <div class="bg-pop-green border-b-[3px] border-[#0B0D12] p-4">
+                <div class="text-[11px] font-mono-code font-bold bg-[#0B0D12] text-pop-green inline-block px-2 py-0.5 rounded mb-1">ESCALA 03</div>
+                <h3 class="font-display text-lg uppercase leading-tight">Datacenters, Banca y Nube</h3>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                <p class="text-sm font-medium leading-relaxed">
+                  Combinación híbrida: clústeres <strong>Tipo 1 empresariales</strong> (ESXi/vSphere o Proxmox + Ceph) para Alta Disponibilidad (HA) y migración en vivo, junto con <strong>contenedores</strong> (Kubernetes/Docker) para escalar microservicios en segundos.
+                </p>
+                <div class="bg-pop-green/30 border-2 border-[#0B0D12] rounded-lg p-2.5 text-xs font-extrabold">
+                  Recomendación: ESXi / Proxmox Ceph + Kubernetes
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Banner Rojo Inferior (inspirado en el banner "SUBSCRIBE" de la imagen) -->
+          <div class="nb-box bg-pop-red p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="hidden sm:flex w-12 h-12 shrink-0 items-center justify-center">
+                <svg class="w-12 h-12 text-[#0B0D12]" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 1l2.8 6.8L22 8.2l-5.4 4.8L18.2 20 12 16.3 5.8 20l1.6-7L2 8.2l7.2-.4L12 1z"/>
+                </svg>
+              </div>
+              <div>
+                <div class="font-display text-2xl sm:text-3xl text-white uppercase tracking-tight leading-none" style="-webkit-text-stroke: 1.5px #0B0D12;">
+                  CONCLUSIÓN CLAVE
+                </div>
+                <p class="text-xs sm:text-sm font-bold text-[#0B0D12] mt-1 max-w-2xl">
+                  No existe una única arquitectura universal: la excelencia en Administración de Servidores radica en combinar el aislamiento del hardware (Tipo 1) con la agilidad de los contenedores según la escala organizacional.
+                </p>
+              </div>
+            </div>
+
+            <button onclick="goToSlide(0)" class="nb-btn bg-card-cream text-[#0B0D12] px-5 py-3 font-display text-xs sm:text-sm uppercase whitespace-nowrap shrink-0">
+              &#8634; Volver al Inicio
+            </button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ============================================================
+           CONTROLES INFERIORES DE NAVEGACIÓN
+           ============================================================ -->
+      <footer class="w-full max-w-6xl mx-auto mt-6 pt-4 border-t-[2.5px] border-[#0B0D12]/20 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs font-bold text-slate-700">
+          Administración de Servidores &bull; Ingeniería en Informática &bull; Unidad 5
+        </div>
+
+        <div class="flex items-center gap-2.5 ml-auto">
+          <button id="prev-btn" class="nb-btn bg-card-cream px-4 py-2 text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+            <span>&larr;</span> Anterior
+          </button>
+
+          <span id="footer-counter" class="font-mono-code text-xs sm:text-sm font-extrabold bg-pop-yellow border-2 border-[#0B0D12] rounded-lg px-3 py-2">
+            1 / 8
+          </span>
+
+          <button id="next-btn" class="nb-btn bg-ink text-pop-yellow px-4 py-2 text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+            Siguiente <span>&rarr;</span>
+          </button>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- ============================================================
+       LÓGICA INTERACTIVA DE LA PRESENTACIÓN
+       ============================================================ -->
+  <script>
+    /**
+     * Controlador de la presentación Neo-Brutalista.
+     * Maneja navegación por clic, teclado, gestos táctiles (swipe) y modo enfoque.
+     */
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const navList = document.getElementById('slide-nav-list');
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const headerCounter = document.getElementById('header-slide-counter');
+      const footerCounter = document.getElementById('footer-counter');
+      const progressBar = document.getElementById('top-progress-bar');
+      const progressPct = document.getElementById('header-progress-pct');
+      const sidebar = document.getElementById('sidebar-nav');
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileOverlay = document.getElementById('mobile-overlay');
+      const toggleFocusBtn = document.getElementById('toggle-focus-btn');
+      const focusBtnText = document.getElementById('focus-btn-text');
+      const slideStage = document.getElementById('slide-stage');
+
+      let currentIndex = 0;
+
+      // Íconos SVG compactos para la barra lateral
+      const icons = {
+        home: '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/>',
+        cpu: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+        server: '<rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/>',
+        laptop: '<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/>',
+        box: '<path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path d="M12 22V12M21 7l-9 5-9-5"/>',
+        layers: '<path d="M12 2l9 5-9 5-9-5 9-5zM3 12l9 5 9-5M3 17l9 5 9-5"/>',
+        table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
+        award: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14.5L7 22l5-2.5L17 22l-1.5-7.5"/>'
+      };
+
+      // Construir botones del sidebar dinámicamente
+      function buildSidebarNav() {
+        navList.innerHTML = '';
+        slides.forEach((slide, idx) => {
+          const title = slide.getAttribute('data-title') || `Slide ${idx + 1}`;
+          const iconKey = slide.getAttribute('data-icon') || 'home';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.index = idx;
+          btn.className = 'w-full text-left px-3 py-2.5 rounded-xl font-extrabold text-xs flex items-center gap-2.5 transition-all';
+          btn.innerHTML = `
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              ${icons[iconKey] || icons.home}
+            </svg>
+            <span class="truncate">${title}</span>
+          `;
+          btn.addEventListener('click', () => {
+            goToSlide(idx);
+            closeMobileSidebar();
+          });
+          navList.appendChild(btn);
+        });
+      }
+
+      // Actualizar estado visual de la diapositiva activa y controles
+      function updateUI() {
+        const total = slides.length;
+        const pct = Math.round(((currentIndex + 1) / total) * 100);
+
+        slides.forEach((slide, i) => {
+          slide.classList.toggle('active', i === currentIndex);
+        });
+
+        // Actualizar botones del sidebar (activo en rojo coral como "Home" en la referencia)
+        const navButtons = navList.querySelectorAll('button');
+        navButtons.forEach((btn, i) => {
+          if (i === currentIndex) {
+            btn.className = 'w-full text-left px-3 py-2.5 rounded-xl font-extrabold text-xs flex items-center gap-2.5 bg-pop-red text-white border-[2.5px] border-[#0B0D12] shadow-[3px_3px_0px_#0B0D12] transition-all';
+          } else {
+            btn.className = 'w-full text-left px-3 py-2.5 rounded-xl font-extrabold text-xs flex items-center gap-2.5 text-[#0B0D12] border-2 border-transparent hover:bg-white/50 hover:border-[#0B0D12] transition-all';
+          }
+        });
+
+        // Contadores y barra de progreso
+        if (headerCounter) headerCounter.textContent = `SLIDE ${currentIndex + 1} / ${total}`;
+        if (footerCounter) footerCounter.textContent = `${currentIndex + 1} / ${total}`;
+        if (progressBar) progressBar.style.width = `${pct}%`;
+        if (progressPct) progressPct.textContent = `${pct}%`;
+
+        // Estado de botones Anterior / Siguiente
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex === total - 1;
+
+        // Desplazar suavemente hacia arriba al cambiar de diapositiva
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Función global para saltar a una diapositiva específica
+      window.goToSlide = function (index) {
+        if (index < 0 || index >= slides.length) return;
+        currentIndex = index;
+        updateUI();
+      };
+
+      // Eventos de botones
+      prevBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
+      nextBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
+
+      // Navegación por teclado (Flechas izquierda/derecha)
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+          goToSlide(currentIndex + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          goToSlide(currentIndex - 1);
+        }
+      });
+
+      // Soporte táctil (Swipe horizontal para móviles/tablets)
+      let touchStartX = 0;
+      let touchEndX = 0;
+
+      slideStage.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      slideStage.addEventListener('touchend', (e) => {
+        touchEndX = e.changedTouches[0].screenX;
+        const diff = touchStartX - touchEndX;
+        if (Math.abs(diff) > 55) {
+          if (diff > 0) goToSlide(currentIndex + 1);
+          else goToSlide(currentIndex - 1);
+        }
+      }, { passive: true });
+
+      // Menú móvil
+      function openMobileSidebar() {
+        sidebar.classList.remove('-translate-x-full');
+        mobileOverlay.classList.remove('hidden');
+      }
+
+      function closeMobileSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        mobileOverlay.classList.add('hidden');
+      }
+
+      mobileMenuBtn.addEventListener('click', () => {
+        if (sidebar.classList.contains('-translate-x-full')) openMobileSidebar();
+        else closeMobileSidebar();
+      });
+
+      mobileOverlay.addEventListener('click', closeMobileSidebar);
+
+      // Modo Enfoque (oculta/muestra la barra lateral en escritorio)
+      toggleFocusBtn.addEventListener('click', () => {
+        document.body.classList.toggle('focus-mode');
+        const isFocus = document.body.classList.contains('focus-mode');
+        focusBtnText.textContent = isFocus ? 'Mostrar Índice' : 'Modo Enfoque';
+      });
+
+      // Inicialización
+      buildSidebarNav();
+      updateUI();
+    })();
+  </script>
+</body>
+</html>

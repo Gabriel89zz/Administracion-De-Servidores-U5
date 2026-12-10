@@ -53,8 +53,8 @@ EOF
 
 named-checkconf
 named-checkzone empresa.local /etc/bind/db.empresa.local
-systemctl restart bind9
-systemctl enable bind9
+systemctl restart named || systemctl restart bind9
+systemctl enable named || true
 
 # --- Configuración ISC-DHCP-Server en interfaz interna ---
 IF_INT=$(ip -o -4 addr show | awk '/10\.50\.0\.10/ {print $2}')
