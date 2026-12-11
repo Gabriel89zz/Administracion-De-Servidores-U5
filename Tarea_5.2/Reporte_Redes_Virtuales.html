@@ -2,168 +2,440 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Tarea 5.2 - Reporte Técnico de Redes Virtuales y Recursos</title>
+  <title>Tarea 5.2 — Reporte Técnico de Redes Virtuales y Recursos</title>
   <style>
-    @page { size: letter; margin: 18mm 18mm 20mm 18mm; }
+    @page { size: letter; margin: 15mm 15mm 17mm 15mm; }
     * { box-sizing: border-box; }
-    body { font-family: 'Segoe UI', Calibri, Arial, sans-serif; color: #1e293b; line-height: 1.5; font-size: 10.2pt; margin: 0; }
-    .cover { border-top: 6px solid #0f766e; border-bottom: 2px solid #cbd5e1; padding: 20px 0 16px 0; margin-bottom: 20px; }
-    .badge { display: inline-block; background: #0f766e; color: #fff; font-size: 8.5pt; font-weight: 600; padding: 3px 10px; border-radius: 3px; text-transform: uppercase; margin-bottom: 8px; }
-    h1 { font-size: 19pt; color: #0f172a; margin: 4px 0 8px 0; }
-    .meta { font-size: 9.2pt; color: #475569; }
-    .meta span { margin-right: 16px; }
-    h2 { font-size: 13pt; color: #0f766e; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 4px; margin-top: 20px; margin-bottom: 8px; page-break-after: avoid; }
-    h3 { font-size: 10.8pt; color: #115e59; margin-top: 12px; margin-bottom: 5px; page-break-after: avoid; }
+    body {
+      font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+      color: #1e293b;
+      line-height: 1.5;
+      font-size: 9.8pt;
+      margin: 0;
+      background: #ffffff;
+    }
+
+    /* Portada / Encabezado Ejecutivo */
+    .cover {
+      border-top: 6px solid #0f766e;
+      border-bottom: 2px solid #cbd5e1;
+      padding: 16px 0 14px 0;
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-block;
+      background: #0f766e;
+      color: #fff;
+      font-size: 8.2pt;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: 18pt;
+      color: #0f172a;
+      margin: 2px 0 8px 0;
+      line-height: 1.2;
+    }
+    .subtitle {
+      font-size: 9.8pt;
+      color: #475569;
+      margin: 0 0 10px 0;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 8.8pt;
+      color: #334155;
+    }
+    .meta-grid strong { color: #0f172a; }
+
+    /* Tarjetas KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 14px 0 16px 0;
+      page-break-inside: avoid;
+    }
+    .kpi-card {
+      border: 1px solid #cbd5e1;
+      border-top: 4px solid #0f766e;
+      border-radius: 6px;
+      padding: 9px 10px;
+      background: #ffffff;
+    }
+    .kpi-label {
+      font-size: 7.8pt;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: #64748b;
+      letter-spacing: 0.3px;
+    }
+    .kpi-value {
+      font-size: 13.5pt;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 2px 0;
+    }
+    .kpi-sub {
+      font-size: 8pt;
+      color: #475569;
+    }
+
+    h2 {
+      font-size: 12.5pt;
+      color: #0f766e;
+      border-bottom: 2px solid #ccfbf1;
+      padding-bottom: 4px;
+      margin-top: 18px;
+      margin-bottom: 8px;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 10.4pt;
+      color: #115e59;
+      margin-top: 12px;
+      margin-bottom: 5px;
+      page-break-after: avoid;
+    }
     p { margin: 0 0 8px 0; text-align: justify; }
     ul { margin: 4px 0 10px 0; padding-left: 20px; }
-    .diagram-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 12px; margin: 12px 0; background: #fff; page-break-inside: avoid; }
-    table { width: 100%; border-collapse: collapse; margin: 10px 0 14px 0; font-size: 9pt; page-break-inside: avoid; }
-    th { background: #0f766e; color: #fff; text-align: left; padding: 7px 8px; border: 1px solid #0f766e; }
-    td { padding: 6px 8px; border: 1px solid #cbd5e1; vertical-align: top; }
+    li { margin-bottom: 3px; }
+
+    .diagram-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+      margin: 10px 0 14px 0;
+      background: #ffffff;
+      page-break-inside: avoid;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 14px 0;
+      font-size: 8.6pt;
+      page-break-inside: avoid;
+    }
+    th {
+      background: #0f766e;
+      color: #fff;
+      text-align: left;
+      padding: 7px 8px;
+      border: 1px solid #0f766e;
+      font-weight: 700;
+    }
+    td {
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      vertical-align: top;
+    }
     tr:nth-child(even) td { background: #f8fafc; }
-    pre { background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 5px; font-family: Consolas, monospace; font-size: 8.5pt; overflow-x: auto; line-height: 1.4; page-break-inside: avoid; }
-    code { font-family: Consolas, monospace; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; font-size: 8.8pt; }
-    .note { background: #f0fdfa; border-left: 4px solid #0f766e; padding: 9px 12px; margin: 10px 0; font-size: 9.5pt; }
+
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 8.2pt;
+      overflow-x: auto;
+      line-height: 1.42;
+      page-break-inside: avoid;
+      margin: 8px 0 12px 0;
+    }
+    code {
+      font-family: Consolas, 'Courier New', monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 8.5pt;
+    }
+    .note {
+      background: #f0fdfa;
+      border-left: 4px solid #0f766e;
+      border-radius: 0 6px 6px 0;
+      padding: 9px 12px;
+      margin: 10px 0;
+      font-size: 9.2pt;
+      page-break-inside: avoid;
+    }
+
+    /* Evidencias fotográficas */
+    .evidence-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .evidence-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      page-break-inside: avoid;
+    }
+    .figure {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #ffffff;
+      page-break-inside: avoid;
+    }
+    .figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .figcaption {
+      padding: 7px 10px;
+      background: #f8fafc;
+      font-size: 8.4pt;
+      color: #334155;
+      line-height: 1.4;
+    }
+    .figcaption strong { color: #0f766e; }
+
+    .page-break { page-break-before: always; }
   </style>
 </head>
 <body>
 
   <div class="cover">
     <div class="badge">Unidad 5: Virtualización &bull; Tarea 5.2</div>
-    <h1>Reporte Técnico: Despliegue de Entorno Virtualizado y Gestión de Redes Virtuales</h1>
-    <div class="meta">
-      <span><strong>Materia:</strong> Administración de Servidores</span>
-      <span><strong>Carrera:</strong> Ingeniería en Informática</span>
-      <span><strong>Hipervisores:</strong> VirtualBox/Vagrant, Hyper-V y KVM/libvirt</span>
+    <h1>Reporte Técnico: Despliegue Multi-Entorno, Redes Virtuales y Gestión de Recursos</h1>
+    <p class="subtitle">Implementación práctica en VMware Workstation (Debian 13 Server) y Docker Desktop, complementada con plantillas IaC para VirtualBox/Vagrant, Hyper-V y KVM/libvirt.</p>
+    <div class="meta-grid">
+      <div><strong>Materia:</strong> Administración de Servidores</div>
+      <div><strong>Carrera:</strong> Ingeniería en Informática</div>
+      <div><strong>Entornos:</strong> VMware Workstation + Docker</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Entornos Activos</div>
+      <div class="kpi-value">2 Plataformas</div>
+      <div class="kpi-sub">VMware Workstation + Docker</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Segmentación</div>
+      <div class="kpi-value">3 Modos Red</div>
+      <div class="kpi-sub">NAT, Bridged y Host-Only</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Almacenamiento</div>
+      <div class="kpi-value">10 GB Thin</div>
+      <div class="kpi-sub">SCSI dinámico + Shared Folder</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Conectividad Interna</div>
+      <div class="kpi-value">0% Pérdida</div>
+      <div class="kpi-sub">RTT promedio 1.02 ms</div>
     </div>
   </div>
 
   <h2>1. Objetivo y Alcance del Despliegue</h2>
   <p>
-    Se diseñó e implementó una infraestructura multi-hipervisor compuesta por máquinas virtuales de servidor con segmentación de red en capas (**Bridged**, **NAT** y **Host-Only / Red Interna**) y políticas de compartición dinámica de recursos físicos (vCPU, memoria RAM, almacenamiento con aprovisionamiento fino y carpetas compartidas entre anfitrión y huéspedes).
+    Se diseñó e implementó una infraestructura virtualizada de dos niveles sobre <strong>Debian 13 Server</strong> en <strong>VMware Workstation</strong> (<code>U5_T52_srv-gateway</code> y <code>U5_T52_srv-backend</code>), aplicando segmentación de redes virtuales en modos <strong>NAT</strong>, <strong>Bridged (Puente)</strong> y <strong>Host-Only (Solo-Host)</strong>, aprovisionamiento fino de almacenamiento (<em>Thin Provisioning</em>) y carpetas compartidas entre el sistema anfitrión Windows y los servidores Linux. Adicionalmente, se desplegó un segundo entorno aislado basado en contenedores sobre <strong>Docker Desktop</strong> y se incluyeron plantillas reproducibles para VirtualBox/Vagrant, Microsoft Hyper-V y KVM/libvirt.
   </p>
 
-  <h2>2. Diagrama de Red Virtual</h2>
+  <h2>2. Arquitectura y Topología de Red Virtual</h2>
   <div class="diagram-box">
-    <svg viewBox="0 0 680 270" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+    <svg viewBox="0 0 680 285" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
       <!-- Red Fisica -->
-      <rect x="20" y="15" width="190" height="58" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
-      <text x="115" y="36" fill="#92400e" font-size="10.5" font-weight="bold" text-anchor="middle">Red Física Empresarial</text>
-      <text x="115" y="52" fill="#78350f" font-size="9" text-anchor="middle">Switch Físico / LAN (DHCP)</text>
-      <text x="115" y="65" fill="#78350f" font-size="8.5" text-anchor="middle">Ej: 192.168.1.0/24</text>
+      <rect x="18" y="12" width="195" height="58" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+      <text x="115" y="33" fill="#92400e" font-size="10.2" font-weight="bold" text-anchor="middle">Red Física Local (Bridged)</text>
+      <text x="115" y="48" fill="#78350f" font-size="8.8" text-anchor="middle">LAN Física (ens37)</text>
+      <text x="115" y="61" fill="#78350f" font-size="8.5" text-anchor="middle">192.168.50.10/24</text>
 
       <!-- Red NAT -->
-      <rect x="245" y="15" width="190" height="58" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
-      <text x="340" y="36" fill="#0369a1" font-size="10.5" font-weight="bold" text-anchor="middle">Switch Virtual NAT</text>
-      <text x="340" y="52" fill="#0c4a6e" font-size="9" text-anchor="middle">Salida a Internet / Repositorios</text>
-      <text x="340" y="65" fill="#0c4a6e" font-size="8.5" text-anchor="middle">10.0.2.0/24 (VBox) / 172.20.0.0/24</text>
+      <rect x="242" y="12" width="196" height="58" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+      <text x="340" y="33" fill="#0369a1" font-size="10.2" font-weight="bold" text-anchor="middle">Switch Virtual NAT (VMnet8)</text>
+      <text x="340" y="48" fill="#0c4a6e" font-size="8.8" text-anchor="middle">Salida a Internet / Acceso Host</text>
+      <text x="340" y="61" fill="#0c4a6e" font-size="8.5" text-anchor="middle">192.168.27.130/24 (ens33)</text>
 
-      <!-- Carpeta Compartida -->
-      <rect x="470" y="15" width="190" height="58" rx="6" fill="#f3e8ff" stroke="#7e22ce" stroke-width="1.8"/>
-      <text x="565" y="36" fill="#6b21a8" font-size="10.5" font-weight="bold" text-anchor="middle">Anfitrión (Host OS)</text>
-      <text x="565" y="52" fill="#581c87" font-size="9" text-anchor="middle">Carpeta Compartida: ./shared_data</text>
-      <text x="565" y="65" fill="#581c87" font-size="8.5" text-anchor="middle">Montaje: /mnt/shared_host</text>
+      <!-- Carpeta Compartida + Docker -->
+      <rect x="467" y="12" width="195" height="58" rx="6" fill="#f3e8ff" stroke="#7e22ce" stroke-width="1.8"/>
+      <text x="564" y="33" fill="#6b21a8" font-size="10.2" font-weight="bold" text-anchor="middle">Anfitrión Windows + Docker</text>
+      <text x="564" y="48" fill="#581c87" font-size="8.6" text-anchor="middle">Shared: shared_data &rarr; /mnt/shared_host</text>
+      <text x="564" y="61" fill="#581c87" font-size="8.5" text-anchor="middle">Docker: t52-nginx-aislado (:8088)</text>
 
-      <!-- Lineas superiores -->
-      <line x1="115" y1="73" x2="115" y2="115" stroke="#d97706" stroke-width="2"/>
-      <text x="72" y="98" fill="#92400e" font-size="8.5" font-weight="bold">Bridged (eth1)</text>
-      <line x1="310" y1="73" x2="210" y2="115" stroke="#0284c7" stroke-width="2" stroke-dasharray="4,3"/>
-      <line x1="370" y1="73" x2="490" y2="115" stroke="#0284c7" stroke-width="2" stroke-dasharray="4,3"/>
-      <line x1="565" y1="73" x2="565" y2="115" stroke="#7e22ce" stroke-width="1.8" stroke-dasharray="2,2"/>
+      <!-- Conexiones superiores -->
+      <line x1="115" y1="70" x2="115" y2="112" stroke="#d97706" stroke-width="2"/>
+      <text x="46" y="95" fill="#92400e" font-size="8.3" font-weight="bold">Bridged (ens37)</text>
+      <line x1="305" y1="70" x2="215" y2="112" stroke="#0284c7" stroke-width="2" stroke-dasharray="4,3"/>
+      <text x="275" y="95" fill="#0369a1" font-size="8.3" font-weight="bold">NAT (ens33)</text>
+      <line x1="535" y1="70" x2="535" y2="112" stroke="#7e22ce" stroke-width="1.8" stroke-dasharray="3,2"/>
+      <text x="580" y="95" fill="#6b21a8" font-size="8.2" font-weight="bold">HGFS Shared</text>
 
       <!-- VM 1: srv-gateway -->
-      <rect x="35" y="115" width="250" height="90" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-      <text x="160" y="135" fill="#065f46" font-size="11" font-weight="bold" text-anchor="middle">VM 1: srv-gateway</text>
-      <text x="160" y="151" fill="#064e3b" font-size="9" text-anchor="middle">2 vCPU (Cap 85%) &bull; 1024 MB RAM &bull; VDI Thin 10G</text>
-      <text x="160" y="167" fill="#0f172a" font-size="8.8" text-anchor="middle">eth0 (NAT): 10.0.2.15 | eth1 (Bridge): LAN</text>
-      <text x="160" y="182" fill="#0f172a" font-size="8.8" font-weight="bold" text-anchor="middle">eth2 (Host-Only): 192.168.56.10/24</text>
-      <text x="160" y="197" fill="#047857" font-size="8.5" text-anchor="middle">Rol: Nginx Reverse Proxy (:80 &rarr; Backend :8080)</text>
+      <rect x="28" y="112" width="275" height="98" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+      <text x="165" y="132" fill="#065f46" font-size="10.8" font-weight="bold" text-anchor="middle">VM 1: U5_T52_srv-gateway (Debian 13)</text>
+      <text x="165" y="148" fill="#064e3b" font-size="8.6" text-anchor="middle">2 vCPU &bull; 1024 MB RAM &bull; Disco 2 SCSI 10 GB Thin</text>
+      <text x="165" y="164" fill="#0f172a" font-size="8.5" text-anchor="middle">ens33 (NAT): 192.168.27.130 | ens37 (Bridged): 192.168.50.10</text>
+      <text x="165" y="179" fill="#0f172a" font-size="8.8" font-weight="bold" text-anchor="middle">ens38 (Host-Only): 192.168.56.10/24</text>
+      <text x="165" y="196" fill="#047857" font-size="8.5" font-weight="bold" text-anchor="middle">Rol: Nginx Reverse Proxy (:80 &rarr; 192.168.56.20:8080)</text>
 
       <!-- VM 2: srv-backend -->
-      <rect x="395" y="115" width="250" height="90" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
-      <text x="520" y="135" fill="#1e40af" font-size="11" font-weight="bold" text-anchor="middle">VM 2: srv-backend</text>
-      <text x="520" y="151" fill="#1e3a8a" font-size="9" text-anchor="middle">2 vCPU (Cap 80%) &bull; 1024 MB RAM &bull; VDI Thin 10G</text>
-      <text x="520" y="167" fill="#0f172a" font-size="8.8" text-anchor="middle">eth0 (NAT): 10.0.2.15 (solo paquetes)</text>
-      <text x="520" y="182" fill="#0f172a" font-size="8.8" font-weight="bold" text-anchor="middle">eth1 (Host-Only): 192.168.56.20/24</text>
-      <text x="520" y="197" fill="#1d4ed8" font-size="8.5" text-anchor="middle">Rol: HTTP Backend Aislado (:8080 solo Host-Only)</text>
+      <rect x="377" y="112" width="275" height="98" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+      <text x="514" y="132" fill="#1e40af" font-size="10.8" font-weight="bold" text-anchor="middle">VM 2: U5_T52_srv-backend (Debian 13)</text>
+      <text x="514" y="148" fill="#1e3a8a" font-size="8.6" text-anchor="middle">2 vCPU &bull; 1024 MB RAM &bull; Disco 2 SCSI 10 GB Thin</text>
+      <text x="514" y="164" fill="#dc2626" font-size="8.5" font-weight="bold" text-anchor="middle">ens33 (NAT): DOWN (Desconectado — Aislamiento Total)</text>
+      <text x="514" y="179" fill="#0f172a" font-size="8.8" font-weight="bold" text-anchor="middle">ens37 (Host-Only): 192.168.56.20/24</text>
+      <text x="514" y="196" fill="#1d4ed8" font-size="8.5" font-weight="bold" text-anchor="middle">Rol: Servicio HTTP Python Aislado (:8080 solo Host-Only)</text>
 
       <!-- Segmento Host-Only -->
-      <rect x="190" y="228" width="300" height="30" rx="4" fill="#0f766e"/>
-      <text x="340" y="247" fill="#ffffff" font-size="9.8" font-weight="bold" text-anchor="middle">Red Interna / Host-Only Aislada (192.168.56.0/24)</text>
-      <line x1="160" y1="205" x2="240" y2="228" stroke="#0f766e" stroke-width="2.2"/>
-      <line x1="520" y1="205" x2="440" y2="228" stroke="#0f766e" stroke-width="2.2"/>
+      <rect x="175" y="236" width="330" height="32" rx="5" fill="#0f766e"/>
+      <text x="340" y="256" fill="#ffffff" font-size="9.8" font-weight="bold" text-anchor="middle">Red Privada Host-Only Aislada (VMnet1 &bull; 192.168.56.0/24)</text>
+      <line x1="165" y1="210" x2="235" y2="236" stroke="#0f766e" stroke-width="2.2"/>
+      <line x1="514" y1="210" x2="445" y2="236" stroke="#0f766e" stroke-width="2.2"/>
     </svg>
   </div>
 
-  <h2>3. Configuración de Interfaces y Compartición de Recursos</h2>
+  <h2>3. Matriz de Configuración Multi-Entorno y Compartición de Recursos</h2>
   <table>
     <thead>
       <tr>
-        <th>Recurso / Parámetro</th>
-        <th>Entorno 1: VirtualBox + Vagrant</th>
-        <th>Entorno 2: Microsoft Hyper-V</th>
-        <th>Entorno 3: KVM / libvirt</th>
+        <th style="width: 18%;">Parámetro</th>
+        <th style="width: 30%;">Entorno Principal: VMware Workstation + Docker</th>
+        <th style="width: 26%;">Plantilla IaC: VirtualBox / Vagrant</th>
+        <th style="width: 26%;">Plantillas IaC: Hyper-V y KVM/libvirt</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <td><strong>Modo Puente (Bridged)</strong></td>
-        <td><code>public_network</code> en <code>srv-gateway</code> conectado al adaptador físico del host.</td>
-        <td><code>New-VMSwitch -NetAdapterName $PhysicalNic -AllowManagementOS $true</code></td>
-        <td><code>&lt;interface type="bridge"&gt;&lt;source bridge="br0"/&gt;</code></td>
+        <td>Adaptador 2 en <code>srv-gateway</code> (<code>ens37</code>: <code>192.168.50.10/24</code>) conectado a la NIC física.</td>
+        <td><code>public_network</code> en <code>srv-gateway</code> sobre adaptador físico del host.</td>
+        <td>Hyper-V: <code>New-VMSwitch -NetAdapterName</code>.<br>KVM: <code>&lt;source bridge="br0"/&gt;</code>.</td>
       </tr>
       <tr>
-        <td><strong>NAT / Red Interna</strong></td>
+        <td><strong>NAT y Host-Only</strong></td>
+        <td><code>srv-gateway</code>: NAT (<code>ens33</code>) + Host-Only <code>VMnet1</code> (<code>192.168.56.10</code>). <code>srv-backend</code>: solo Host-Only (<code>192.168.56.20</code>).</td>
         <td><code>private_network</code> (<code>192.168.56.0/24</code>) + NAT nativo.</td>
-        <td><code>SwitchType Internal</code> + <code>New-NetNat</code> y <code>SwitchType Private</code>.</td>
-        <td><code>net_nat.xml</code> (<code>192.168.122.0/24</code>) y <code>net_isolated.xml</code> (<code>10.20.30.0/24</code>).</td>
+        <td>Hyper-V: <code>Internal</code> + <code>New-NetNat</code> y <code>Private</code>.<br>KVM: <code>net_nat.xml</code> y <code>net_isolated.xml</code>.</td>
       </tr>
       <tr>
-        <td><strong>vCPU y RAM Dinámica</strong></td>
+        <td><strong>CPU y RAM</strong></td>
+        <td>2 vCPUs y 1024 MB RAM por VM en VMware; contenedor Docker aislado con límites de cgroups.</td>
         <td><code>vb.cpus = 2</code>, <code>--cpuexecutioncap 85</code>, <code>vb.memory = 1024</code>.</td>
-        <td><code>Set-VMMemory -DynamicMemoryEnabled $true</code> (512MB&ndash;2048MB) y <code>Set-VMProcessor -Reserve 10 -Maximum 85</code>.</td>
-        <td><code>&lt;currentMemory&gt;1024&lt;/currentMemory&gt;</code> con <code>&lt;memballoon model="virtio"/&gt;</code>.</td>
+        <td>Hyper-V: <em>Dynamic Memory</em> (512–2048 MB).<br>KVM: <code>&lt;memballoon model="virtio"/&gt;</code>.</td>
       </tr>
       <tr>
         <td><strong>Thin Provisioning</strong></td>
-        <td><code>VBoxManage createmedium --format VDI --variant Standard</code> (10 GB dinámico).</td>
-        <td><code>New-VHD -SizeBytes 10GB -Dynamic</code> (VHDX dinámico).</td>
-        <td><code>qemu-img create -f qcow2 ... 20G</code> con <code>discard="unmap"</code>.</td>
+        <td>Disco SCSI 2 de <strong>10 GB</strong> (<code>/dev/sdb</code>) sin pre-asignación de espacio físico en disco.</td>
+        <td><code>VBoxManage createmedium --format VDI --variant Standard</code> (10 GB).</td>
+        <td>Hyper-V: <code>New-VHD -Dynamic</code>.<br>KVM: <code>qcow2</code> con <code>discard="unmap"</code>.</td>
       </tr>
       <tr>
         <td><strong>Carpetas Compartidas</strong></td>
-        <td><code>config.vm.synced_folder "./shared_data", "/mnt/shared_host"</code></td>
-        <td><code>Guest Service Interface</code> + recurso SMB <code>U5_SharedHost</code>.</td>
-        <td><code>&lt;filesystem type="mount"&gt;&lt;driver type="virtiofs"/&gt;</code></td>
+        <td>VMware Shared Folders (HGFS): <code>Tarea_5.2\shared_data</code> montado en <code>/mnt/shared_host</code>.</td>
+        <td><code>config.vm.synced_folder "./shared_data", "/mnt/shared_host"</code>.</td>
+        <td>Hyper-V: recurso SMB <code>U5_SharedHost</code>.<br>KVM: <code>virtiofs</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Segundo Entorno</strong></td>
+        <td><strong>Docker Desktop:</strong> contenedor <code>t52-nginx-aislado</code> (<code>nginx:alpine</code>) en puerto <code>8088:80</code> sobre red <code>bridge</code>.</td>
+        <td>Compatible con contenedores locales sobre la misma estación de trabajo.</td>
+        <td>Replicable mediante scripts <code>deploy_hyperv.ps1</code> y XML de <code>libvirt</code>.</td>
       </tr>
     </tbody>
   </table>
 
-  <h2>4. Pruebas de Aislamiento e Interconexión</h2>
-  <p>
-    El script automatizado <code>scripts/test_connectivity.sh</code> valida la conectividad interna entre <code>srv-gateway</code> y <code>srv-backend</code>, la traza de ruta directa de un salto en el segmento Host-Only y el aislamiento respecto a la red física:
-  </p>
-  <pre>$ vagrant ssh srv-gateway -c "bash /vagrant/scripts/test_connectivity.sh"
+  <div style="page-break-inside: avoid;">
+    <h2>4. Resultados Reales de Conectividad y Aislamiento</h2>
+    <p>
+      Ejecutando <code>bash scripts/test_connectivity.sh</code> directamente en la terminal de <code>U5_T52_srv-gateway</code> se obtuvieron los siguientes resultados reales:
+    </p>
+    <pre>ichigo@srv-gateway:~/Administracion-De-Servidores-U5/Tarea_5.2$ bash scripts/test_connectivity.sh
 1. Interfaces de red locales:
-lo               UNKNOWN        127.0.0.1/8
-enp0s3           UP             10.0.2.15/24        (NAT)
-enp0s8           UP             192.168.1.45/24     (Bridged - LAN física)
-enp0s9           UP             192.168.56.10/24    (Host-Only - Backend)
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+ens33            UP             192.168.27.130/24    (NAT - VMnet8)
+ens37            UP             192.168.50.10/24     (Bridged - LAN física)
+ens38            UP             192.168.56.10/24     (Host-Only - VMnet1)
 
-2. Ping desde srv-gateway hacia srv-backend (192.168.56.20):
-3 packets transmitted, 3 received, 0% packet loss, rtt min/avg/max = 0.31/0.42/0.55 ms
-
-3. Traza de ruta hacia srv-backend:
-traceroute to 192.168.56.20 (192.168.56.20), 30 hops max
- 1  192.168.56.20  0.38 ms  0.34 ms  0.31 ms
+2. Ping desde srv-gateway hacia srv-backend (Red Host-Only 192.168.56.20):
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+rtt min/avg/max/mdev = 0.503/1.021/1.950/0.658 ms
 
 4. Acceso al servicio backend a traves del segmento Host-Only:
-HTTP/1.0 200 OK
-&lt;h1&gt;Servicio Backend (Red Host-Only: 192.168.56.20:8080)&lt;/h1&gt;</pre>
+HTTP/1.0 200 OK | Server: SimpleHTTP/0.6 Python/3.13.5
+&lt;h1&gt;Servicio Backend (Red Host-Only: 192.168.56.20:8080)&lt;/h1&gt;
 
-  <div class="note">
-    <strong>Verificación de Aislamiento:</strong> Al intentar acceder directamente a <code>http://192.168.56.20:8080</code> desde otro equipo en la red física (LAN), la conexión expira por falta de ruta (<em>Request timed out</em>), confirmando que <code>srv-backend</code> está segmentado y solo es accesible a través del proxy inverso en <code>srv-gateway</code> (<code>http://192.168.1.45</code>).
+5. Verificacion de carpeta compartida con el anfitrion (/mnt/shared_host):
+lrwxrwxrwx 1 root root /mnt/shared_host -&gt; /mnt/hgfs/shared_data
+
+6. Verificacion de discos (Thin Provisioning):
+sda   20G disk  (sistema operativo Debian 13)
+sdb   10G disk  (disco secundario SCSI Thin Provisioning)</pre>
+
+    <div class="note">
+      <strong>Análisis de Aislamiento:</strong> Al desconectar el adaptador NAT (<code>ens33</code> en estado <code>DOWN</code>) en <code>U5_T52_srv-backend</code>, el servidor queda completamente aislado en <code>192.168.56.20/24</code> sin salida externa ni exposición a la LAN física. El acceso desde el navegador de Windows únicamente es posible a través del proxy inverso Nginx de <code>srv-gateway</code> (<code>http://192.168.27.130</code>), cumpliendo el principio de segmentación perimetral.
+    </div>
   </div>
+
+  <div class="page-break"></div>
+  <h2>5. Evidencias de Ejecución Real (Capturas de Pantalla)</h2>
+  <p>
+    Las siguientes capturas documentan la configuración real verificada en VMware Workstation, las pruebas de red y almacenamiento en Debian 13 Server, el acceso mediante proxy inverso y el despliegue del segundo entorno en Docker Desktop.
+  </p>
+
+  <div class="evidence-grid">
+    <div class="evidence-pair">
+      <div class="figure">
+        <img src="evidencias/01_vmware_redes_gateway.png" alt="Configuración de redes y hardware en srv-gateway">
+        <div class="figcaption"><strong>Figura 1.</strong> Configuración de <code>U5_T52_srv-gateway</code> en VMware Workstation: 1 GB RAM, 2 vCPUs, Disco duro 2 SCSI (10 GB Thin) y 3 adaptadores de red (NAT, En puente y Solo-host).</div>
+      </div>
+      <div class="figure">
+        <img src="evidencias/02_carpeta_compartida_windows.png" alt="Carpeta compartida shared_data en Windows">
+        <div class="figcaption"><strong>Figura 2.</strong> Verificación de compartición anfitrión-huésped en Windows (<code>Tarea_5.2\shared_data</code>): archivos <code>gateway_status.txt</code> y <code>backend_status.txt</code> escritos desde las VMs Linux.</div>
+      </div>
+    </div>
+
+    <div class="evidence-pair">
+      <div class="figure">
+        <img src="evidencias/03_pruebas_conectividad_ip_ping.png" alt="Salida de ip y ping en srv-gateway">
+        <div class="figcaption"><strong>Figura 3.</strong> Salida de <code>test_connectivity.sh</code> en <code>srv-gateway</code>: interfaces activas (<code>ens33</code>, <code>ens37</code>, <code>ens38</code>) y <code>ping</code> exitoso a <code>192.168.56.20</code> con 0% de pérdida.</div>
+      </div>
+      <div class="figure">
+        <img src="evidencias/04_pruebas_curl_shared_lsblk.png" alt="Salida de curl, shared_host y lsblk">
+        <div class="figcaption"><strong>Figura 4.</strong> Respuesta <code>HTTP/1.0 200 OK</code> vía <code>curl</code> hacia el backend interno (<code>:8080</code>), enlace simbólico <code>/mnt/shared_host</code> y disco secundario <code>sdb</code> de 10 GB en <code>lsblk</code>.</div>
+      </div>
+    </div>
+
+    <div class="evidence-pair">
+      <div class="figure">
+        <img src="evidencias/05_aislamiento_backend.png" alt="Aislamiento de red en srv-backend">
+        <div class="figcaption"><strong>Figura 5.</strong> Consola de <code>U5_T52_srv-backend</code> ejecutando <code>ip -brief addr show</code>: adaptador NAT (<code>ens33</code>) en <code>DOWN</code> y única interfaz activa <code>ens37</code> (<code>192.168.56.20/24</code>).</div>
+      </div>
+      <div class="figure">
+        <img src="evidencias/06_navegador_proxy_inverso.png" alt="Acceso al backend vía proxy inverso Nginx">
+        <div class="figcaption"><strong>Figura 6.</strong> Acceso desde navegador Windows a <code>http://192.168.27.130</code>: Nginx en <code>srv-gateway</code> reenvía la petición hacia el backend aislado en <code>192.168.56.20:8080</code>.</div>
+      </div>
+    </div>
+
+    <div class="figure" style="max-width: 72%; margin: 0 auto;">
+      <img src="evidencias/07_docker_segundo_entorno.png" alt="Segundo entorno de virtualización en Docker Desktop">
+      <div class="figcaption"><strong>Figura 7.</strong> Segundo entorno de virtualización en <strong>Docker Desktop</strong>: <code>docker ps</code> muestra el contenedor <code>t52-nginx-aislado</code> (<code>nginx:alpine</code>) publicando en el puerto <code>8088</code>, y <code>docker network ls</code> evidencia las redes <code>bridge</code> configuradas.</div>
+    </div>
+  </div>
+
+  <h2>6. Conclusiones Técnicas</h2>
+  <p>
+    La segmentación de redes virtuales demostró cómo combinar conectividad externa controlada (<strong>NAT</strong> y <strong>Bridged</strong> en el nodo de borde) con aislamiento estricto del plano de aplicación (<strong>Host-Only</strong> en el backend). El uso de discos <em>Thin Provisioning</em> y carpetas compartidas optimizó el consumo de almacenamiento local, mientras que el despliegue paralelo en <strong>VMware Workstation</strong> y <strong>Docker Desktop</strong> validó la portabilidad entre virtualización completa de hardware y contenedores de sistema operativo.
+  </p>
 
 </body>
 </html>

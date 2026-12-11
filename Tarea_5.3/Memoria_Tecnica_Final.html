@@ -2,168 +2,438 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Tarea 5.3 - Memoria Técnica Final: Proyecto Integrador de Virtualización</title>
+  <title>Tarea 5.3 — Memoria Técnica Final: Proyecto Integrador de Virtualización</title>
   <style>
-    @page { size: letter; margin: 18mm 18mm 20mm 18mm; }
+    @page { size: letter; margin: 15mm 15mm 17mm 15mm; }
     * { box-sizing: border-box; }
-    body { font-family: 'Segoe UI', Calibri, Arial, sans-serif; color: #1e293b; line-height: 1.5; font-size: 10pt; margin: 0; }
-    .cover { border-top: 6px solid #1e3a8a; border-bottom: 2px solid #cbd5e1; padding: 20px 0 16px 0; margin-bottom: 18px; }
-    .badge { display: inline-block; background: #1e3a8a; color: #fff; font-size: 8.5pt; font-weight: 600; padding: 3px 10px; border-radius: 3px; text-transform: uppercase; margin-bottom: 8px; }
-    h1 { font-size: 18.5pt; color: #0f172a; margin: 4px 0 8px 0; }
-    .meta { font-size: 9pt; color: #475569; }
-    .meta span { margin-right: 16px; }
-    h2 { font-size: 12.8pt; color: #1e3a8a; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 4px; margin-top: 18px; margin-bottom: 8px; page-break-after: avoid; }
+    body {
+      font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+      color: #1e293b;
+      line-height: 1.5;
+      font-size: 9.8pt;
+      margin: 0;
+      background: #ffffff;
+    }
+
+    /* Portada Ejecutiva */
+    .cover {
+      border-top: 6px solid #1e3a8a;
+      border-bottom: 2px solid #cbd5e1;
+      padding: 16px 0 14px 0;
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-block;
+      background: #1e3a8a;
+      color: #fff;
+      font-size: 8.2pt;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: 18pt;
+      color: #0f172a;
+      margin: 2px 0 8px 0;
+      line-height: 1.2;
+    }
+    .subtitle {
+      font-size: 9.8pt;
+      color: #475569;
+      margin: 0 0 10px 0;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 8.8pt;
+      color: #334155;
+    }
+    .meta-grid strong { color: #0f172a; }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 14px 0 16px 0;
+      page-break-inside: avoid;
+    }
+    .kpi-card {
+      border: 1px solid #cbd5e1;
+      border-top: 4px solid #1e3a8a;
+      border-radius: 6px;
+      padding: 9px 10px;
+      background: #ffffff;
+    }
+    .kpi-label {
+      font-size: 7.8pt;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: #64748b;
+      letter-spacing: 0.3px;
+    }
+    .kpi-value {
+      font-size: 13.5pt;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 2px 0;
+    }
+    .kpi-sub {
+      font-size: 8pt;
+      color: #475569;
+    }
+
+    h2 {
+      font-size: 12.5pt;
+      color: #1e3a8a;
+      border-bottom: 2px solid #dbeafe;
+      padding-bottom: 4px;
+      margin-top: 18px;
+      margin-bottom: 8px;
+      page-break-after: avoid;
+    }
     p { margin: 0 0 8px 0; text-align: justify; }
     ul { margin: 4px 0 10px 0; padding-left: 20px; }
-    .diagram-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; margin: 10px 0 14px 0; background: #fff; page-break-inside: avoid; }
-    table { width: 100%; border-collapse: collapse; margin: 10px 0 14px 0; font-size: 8.8pt; page-break-inside: avoid; }
-    th { background: #1e3a8a; color: #fff; text-align: left; padding: 7px 8px; border: 1px solid #1e3a8a; }
-    td { padding: 6px 8px; border: 1px solid #cbd5e1; vertical-align: top; }
+    li { margin-bottom: 3px; }
+
+    .diagram-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      margin: 10px 0 14px 0;
+      background: #ffffff;
+      page-break-inside: avoid;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 14px 0;
+      font-size: 8.6pt;
+      page-break-inside: avoid;
+    }
+    th {
+      background: #1e3a8a;
+      color: #fff;
+      text-align: left;
+      padding: 7px 8px;
+      border: 1px solid #1e3a8a;
+      font-weight: 700;
+    }
+    td {
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      vertical-align: top;
+    }
     tr:nth-child(even) td { background: #f8fafc; }
-    code { font-family: Consolas, monospace; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; font-size: 8.6pt; }
-    .callout { background: #eff6ff; border-left: 4px solid #1e3a8a; padding: 9px 12px; margin: 10px 0; font-size: 9.3pt; }
+
+    code {
+      font-family: Consolas, 'Courier New', monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 8.4pt;
+    }
+    .callout {
+      background: #eff6ff;
+      border-left: 4px solid #1e3a8a;
+      border-radius: 0 6px 6px 0;
+      padding: 9px 12px;
+      margin: 10px 0;
+      font-size: 9.2pt;
+      page-break-inside: avoid;
+    }
+    .callout-warn {
+      background: #fffbeb;
+      border-left: 4px solid #d97706;
+      border-radius: 0 6px 6px 0;
+      padding: 9px 12px;
+      margin: 10px 0;
+      font-size: 9pt;
+      page-break-inside: avoid;
+    }
+
+    /* Evidencias fotográficas */
+    .evidence-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .evidence-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      page-break-inside: avoid;
+    }
+    .figure {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #ffffff;
+      page-break-inside: avoid;
+    }
+    .figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .figcaption {
+      padding: 7px 10px;
+      background: #f8fafc;
+      font-size: 8.4pt;
+      color: #334155;
+      line-height: 1.4;
+    }
+    .figcaption strong { color: #1e3a8a; }
+
+    .status-ok {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 8pt;
+    }
+    .status-fail {
+      display: inline-block;
+      background: #fee2e2;
+      color: #991b1b;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 8pt;
+    }
+
+    .page-break { page-break-before: always; }
   </style>
 </head>
 <body>
 
   <div class="cover">
     <div class="badge">Unidad 5: Virtualización &bull; Tarea 5.3 (Proyecto Integrador)</div>
-    <h1>Memoria Técnica Final: Virtualización de Servicios y Migración de Infraestructura</h1>
-    <div class="meta">
-      <span><strong>Materia:</strong> Administración de Servidores</span>
-      <span><strong>Carrera:</strong> Ingeniería en Informática</span>
-      <span><strong>Topología:</strong> Cliente / Servidor Segmentada (4 Nodos)</span>
+    <h1>Memoria Técnica Final: Virtualización de Servicios, Contingencia y Migración</h1>
+    <p class="subtitle">Despliegue integral de infraestructura cliente/servidor en VMware Workstation (Debian 13) con DNS, DHCP, Web HTTPS, MariaDB, NFSv4/Samba, recuperación ante fallos mediante snapshots en caliente y flujo de exportación OVA.</p>
+    <div class="meta-grid">
+      <div><strong>Materia:</strong> Administración de Servidores</div>
+      <div><strong>Carrera:</strong> Ingeniería en Informática</div>
+      <div><strong>Hipervisor:</strong> VMware Workstation (4 VMs)</div>
     </div>
   </div>
 
-  <h2>1. Inventario de Servicios Integrados</h2>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Topología Activa</div>
+      <div class="kpi-value">4 Nodos VM</div>
+      <div class="kpi-sub">Debian 13 Server + XFCE</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Servicios Integrados</div>
+      <div class="kpi-value">6 Servicios</div>
+      <div class="kpi-sub">DNS, DHCP, HTTPS, DB, NFS, SMB</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Recuperación (RTO)</div>
+      <div class="kpi-value">200 &rarr; 000 &rarr; 200</div>
+      <div class="kpi-sub">Snapshot en caliente verificado</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Segmentación</div>
+      <div class="kpi-value">red_corp_u5</div>
+      <div class="kpi-sub">LAN Segment 10.50.0.0/24</div>
+    </div>
+  </div>
+
+  <h2>1. Inventario de Nodos y Servicios Virtualizados</h2>
   <p>
-    La infraestructura consolida los servicios esenciales de red y aplicación en cuatro máquinas virtuales dedicadas, aplicando el principio de mínimo privilegio y separación de responsabilidades:
+    La infraestructura consolida los servicios esenciales de red y aplicación en cuatro máquinas virtuales dedicadas sobre <strong>VMware Workstation</strong>, interconectadas en el segmento LAN aislado <code>red_corp_u5</code> (<code>10.50.0.0/24</code>), aplicando el principio de mínimo privilegio y separación por capas:
   </p>
   <table>
     <thead>
       <tr>
-        <th>Nodo / Hostname</th>
-        <th>Dirección IP</th>
-        <th>Recursos Asignados</th>
-        <th>Servicios y Puertos</th>
-        <th>Reglas de Seguridad (UFW)</th>
+        <th style="width: 21%;">Nodo / Hostname</th>
+        <th style="width: 17%;">Dirección IP</th>
+        <th style="width: 16%;">Recursos Asignados</th>
+        <th style="width: 25%;">Servicios y Puertos</th>
+        <th style="width: 21%;">Aislamiento / Seguridad</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td><code>srv-infra.empresa.local</code></td>
-        <td><code>10.50.0.10/24</code> (Estática)</td>
-        <td>1 vCPU &bull; 768 MB RAM</td>
+        <td><code>U5_T53_srv-infra</code><br>(<code>srv-infra.empresa.local</code>)</td>
+        <td><code>10.50.0.10/24</code><br>(Estática)</td>
+        <td>1 vCPU<br>768 MB RAM</td>
         <td><strong>DNS</strong> (BIND9, 53/UDP-TCP)<br><strong>DHCP</strong> (ISC-DHCP, 67/UDP)</td>
-        <td>Permitido 53, 67 y 22 solo en interfaz interna <code>red_corp_u5</code>.</td>
+        <td>NAT desconectado; solo opera en <code>red_corp_u5</code> con UFW restringido.</td>
       </tr>
       <tr>
-        <td><code>srv-web.empresa.local</code></td>
-        <td><code>10.50.0.20/24</code> + Bridged</td>
-        <td>2 vCPU &bull; 1024 MB RAM</td>
-        <td><strong>Web HTTPS</strong> (Nginx + TLS 1.2/1.3, 443/TCP)<br>PHP-FPM + Cliente NFSv4</td>
-        <td>Redirección 80&rarr;443, SSH; único nodo expuesto a red física.</td>
+        <td><code>U5_T53_srv-web</code><br>(<code>srv-web.empresa.local</code>)</td>
+        <td><code>10.50.0.20/24</code> + Bridged (<code>192.168.1.214</code>)</td>
+        <td>2 vCPU<br>1024 MB RAM</td>
+        <td><strong>Web HTTPS</strong> (Nginx + TLS, 443/TCP)<br>PHP-FPM + Cliente NFSv4</td>
+        <td>Único nodo con interfaz Bridged; redirección 80&rarr;443 y SSH administrativo.</td>
       </tr>
       <tr>
-        <td><code>srv-data.empresa.local</code></td>
-        <td><code>10.50.0.30/24</code> (Estática)</td>
-        <td>2 vCPU &bull; 1024 MB RAM<br>VDI Thin 15 GB</td>
-        <td><strong>Base de Datos</strong> (MariaDB, 3306/TCP)<br><strong>Almacenamiento</strong> (NFSv4 2049, Samba 445)</td>
-        <td>Acceso estricto desde subred <code>10.50.0.0/24</code>.</td>
+        <td><code>U5_T53_srv-data</code><br>(<code>srv-data.empresa.local</code>)</td>
+        <td><code>10.50.0.30/24</code><br>(Estática)</td>
+        <td>2 vCPU<br>1024 MB RAM<br>SCSI Thin 15 GB</td>
+        <td><strong>Base de Datos</strong> (MariaDB, 3306/TCP)<br><strong>Storage</strong> (NFSv4 2049, Samba 445)</td>
+        <td>NAT desconectado; acceso exclusivo desde la subred <code>10.50.0.0/24</code>.</td>
       </tr>
       <tr>
-        <td><code>cli-test.empresa.local</code></td>
-        <td><code>10.50.0.100+</code> (DHCP)</td>
-        <td>1 vCPU &bull; 512 MB RAM</td>
-        <td>Cliente de validación (<code>dig</code>, <code>curl</code>, <code>mysql</code>, <code>nfs-common</code>)</td>
-        <td>Aislado en red interna sin exposición externa.</td>
+        <td><code>U5_T53_cli-test</code><br>(<code>cli-test.empresa.local</code>)</td>
+        <td><code>10.50.0.100/24</code><br>(Asignada por DHCP)</td>
+        <td>2 vCPU<br>1536 MB RAM<br>(Debian 13 XFCE)</td>
+        <td>Cliente de validación gráfica y CLI (Firefox, <code>dig</code>, <code>curl</code>, <code>mysql</code>)</td>
+        <td>Aislado en <code>red_corp_u5</code>; resuelve exclusivamente vía DNS interno.</td>
       </tr>
     </tbody>
   </table>
 
   <h2>2. Arquitectura de Red Virtualizada</h2>
   <div class="diagram-box">
-    <svg viewBox="0 0 680 245" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+    <svg viewBox="0 0 680 250" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
       <!-- Switch Red Interna -->
-      <rect x="35" y="102" width="610" height="32" rx="5" fill="#1e3a8a"/>
-      <text x="340" y="122" fill="#ffffff" font-size="10.5" font-weight="bold" text-anchor="middle">RED INTERNA SEGURA (VirtualBox intnet: red_corp_u5 &bull; 10.50.0.0/24)</text>
+      <rect x="30" y="106" width="620" height="32" rx="5" fill="#1e3a8a"/>
+      <text x="340" y="126" fill="#ffffff" font-size="10.2" font-weight="bold" text-anchor="middle">SEGMENTO LAN AISLADO EN VMWARE (LAN Segment: red_corp_u5 &bull; 10.50.0.0/24)</text>
 
       <!-- Red Fisica arriba de srv-web -->
-      <rect x="245" y="8" width="190" height="34" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
-      <text x="340" y="29" fill="#92400e" font-size="9.5" font-weight="bold" text-anchor="middle">Red Física / Bridged (HTTPS :443)</text>
+      <rect x="235" y="8" width="210" height="34" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+      <text x="340" y="29" fill="#92400e" font-size="9.2" font-weight="bold" text-anchor="middle">Red Física / Bridged (192.168.1.214)</text>
       <line x1="340" y1="42" x2="340" y2="55" stroke="#d97706" stroke-width="2"/>
 
       <!-- Nodos superiores -->
-      <rect x="35" y="52" width="170" height="38" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
-      <text x="120" y="69" fill="#0369a1" font-size="9.5" font-weight="bold" text-anchor="middle">cli-test (10.50.0.100 DHCP)</text>
-      <text x="120" y="83" fill="#0f172a" font-size="8.5" text-anchor="middle">Valida DNS, HTTPS, BD, NFS</text>
-      <line x1="120" y1="90" x2="120" y2="102" stroke="#0284c7" stroke-width="2"/>
+      <rect x="30" y="52" width="180" height="40" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+      <text x="120" y="69" fill="#0369a1" font-size="9.4" font-weight="bold" text-anchor="middle">cli-test (10.50.0.100 DHCP)</text>
+      <text x="120" y="83" fill="#0f172a" font-size="8.4" text-anchor="middle">XFCE + Firefox + dig/curl/mysql</text>
+      <line x1="120" y1="92" x2="120" y2="106" stroke="#0284c7" stroke-width="2"/>
 
-      <rect x="245" y="55" width="190" height="35" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
-      <text x="340" y="71" fill="#065f46" font-size="9.5" font-weight="bold" text-anchor="middle">srv-web (10.50.0.20)</text>
-      <text x="340" y="84" fill="#0f172a" font-size="8.5" text-anchor="middle">Nginx TLS 1.2/1.3 + PHP-FPM</text>
-      <line x1="340" y1="90" x2="340" y2="102" stroke="#059669" stroke-width="2"/>
+      <rect x="235" y="55" width="210" height="37" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+      <text x="340" y="71" fill="#065f46" font-size="9.4" font-weight="bold" text-anchor="middle">srv-web (10.50.0.20)</text>
+      <text x="340" y="84" fill="#0f172a" font-size="8.4" text-anchor="middle">Nginx HTTPS/TLS + PHP-FPM + NFSv4</text>
+      <line x1="340" y1="92" x2="340" y2="106" stroke="#059669" stroke-width="2"/>
+
+      <!-- Estacion Host -->
+      <rect x="470" y="52" width="180" height="40" rx="5" fill="#f1f5f9" stroke="#475569" stroke-width="1.6" stroke-dasharray="4,2"/>
+      <text x="560" y="69" fill="#334155" font-size="9.2" font-weight="bold" text-anchor="middle">Anfitrión Windows (PowerShell)</text>
+      <text x="560" y="83" fill="#475569" font-size="8.3" text-anchor="middle">vmrun.exe (Snapshot) + ovftool.exe</text>
+      <line x1="470" y1="72" x2="445" y2="72" stroke="#475569" stroke-width="1.6" stroke-dasharray="3,2"/>
 
       <!-- Nodos inferiores -->
-      <rect x="70" y="152" width="230" height="68" rx="5" fill="#f3e8ff" stroke="#7e22ce" stroke-width="1.5"/>
-      <text x="185" y="170" fill="#6b21a8" font-size="10" font-weight="bold" text-anchor="middle">srv-infra (10.50.0.10)</text>
-      <text x="185" y="186" fill="#0f172a" font-size="8.8" text-anchor="middle">BIND9: Zona empresa.local &amp; Inversa</text>
-      <text x="185" y="201" fill="#0f172a" font-size="8.8" text-anchor="middle">ISC-DHCP: Pool 10.50.0.100&ndash;150</text>
-      <line x1="185" y1="134" x2="185" y2="152" stroke="#7e22ce" stroke-width="2"/>
+      <rect x="65" y="158" width="245" height="72" rx="6" fill="#f3e8ff" stroke="#7e22ce" stroke-width="1.6"/>
+      <text x="187" y="177" fill="#6b21a8" font-size="10" font-weight="bold" text-anchor="middle">srv-infra (10.50.0.10)</text>
+      <text x="187" y="194" fill="#0f172a" font-size="8.6" text-anchor="middle">BIND9: Zona directa empresa.local &amp; inversa</text>
+      <text x="187" y="210" fill="#0f172a" font-size="8.6" text-anchor="middle">ISC-DHCP: Pool dinámico 10.50.0.100&ndash;150</text>
+      <line x1="187" y1="138" x2="187" y2="158" stroke="#7e22ce" stroke-width="2"/>
 
-      <rect x="370" y="152" width="245" height="68" rx="5" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
-      <text x="492" y="170" fill="#9f1239" font-size="10" font-weight="bold" text-anchor="middle">srv-data (10.50.0.30)</text>
-      <text x="492" y="186" fill="#0f172a" font-size="8.8" text-anchor="middle">MariaDB: BD infraestructura_u5 (:3306)</text>
-      <text x="492" y="201" fill="#0f172a" font-size="8.8" text-anchor="middle">NFSv4 (/srv/almacenamiento) + Samba</text>
-      <line x1="492" y1="134" x2="492" y2="152" stroke="#be123c" stroke-width="2"/>
+      <rect x="370" y="158" width="255" height="72" rx="6" fill="#fff1f2" stroke="#be123c" stroke-width="1.6"/>
+      <text x="497" y="177" fill="#9f1239" font-size="10" font-weight="bold" text-anchor="middle">srv-data (10.50.0.30)</text>
+      <text x="497" y="194" fill="#0f172a" font-size="8.6" text-anchor="middle">MariaDB: BD infraestructura_u5 (:3306)</text>
+      <text x="497" y="210" fill="#0f172a" font-size="8.6" text-anchor="middle">NFSv4 (/srv/almacenamiento/nfs_u5) + Samba</text>
+      <line x1="497" y1="138" x2="497" y2="158" stroke="#be123c" stroke-width="2"/>
     </svg>
   </div>
 
-  <h2>3. Bitácora de Contingencia, Restauración y Exportación (OVA/OVF)</h2>
+  <h2>3. Bitácora Real de Contingencia, Restauración y Exportación OVA</h2>
   <p>
-    Se ejecutó el protocolo automatizado de continuidad operativa (<code>scripts/snapshot_and_export_vbox.ps1</code>) sobre el nodo crítico <code>srv-web</code>:
+    Se ejecutó el script automatizado <code>Tarea_5.3/scripts/snapshot_and_export_vmware.ps1</code> desde PowerShell en Windows utilizando <code>vmrun.exe</code> y <code>ovftool.exe</code> directamente sobre el nodo productivo <code>U5_T53_srv-web</code>:
   </p>
   <table>
     <thead>
       <tr>
-        <th style="width: 14%;">Fase</th>
-        <th style="width: 38%;">Acción / Comando Ejecutado</th>
-        <th style="width: 48%;">Resultado Observado</th>
+        <th style="width: 15%;">Fase</th>
+        <th style="width: 39%;">Acción / Comando Ejecutado</th>
+        <th style="width: 46%;">Resultado Real Verificado</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td><strong>1. Línea Base</strong></td>
-        <td><code>VBoxManage snapshot U5_T53_srv-web take "snap-estable-produccion" --live</code></td>
-        <td>Instantánea en caliente creada sin interrumpir peticiones HTTPS ni sesiones activas.</td>
+        <td><strong>1. Snapshot en Caliente</strong></td>
+        <td><code>vmrun.exe -T ws snapshot U5_T53_srv-web.vmx "snap-estable-produccion"</code></td>
+        <td><span class="status-ok">EXITOSO</span> Instantánea en caliente creada sin apagar la VM (<code>Total snapshots: 1</code>).</td>
       </tr>
       <tr>
-        <td><strong>2. Fallo Controlado</strong></td>
-        <td>Corrupción deliberada de <code>/etc/nginx/sites-available/default</code> y reinicio de Nginx.</td>
-        <td>Nginx falla al iniciar; el cliente <code>cli-test</code> recibe error de conexión (<code>HTTP_CODE: 000</code>).</td>
+        <td><strong>2. Línea Base HTTPS</strong></td>
+        <td>Petición <code>curl.exe -k https://192.168.1.214</code> antes del fallo.</td>
+        <td><span class="status-ok">HTTP_CODE_ANTES: 200</span> Servicio web operativo con TLS y lectura de MariaDB.</td>
       </tr>
       <tr>
-        <td><strong>3. Restauración</strong></td>
-        <td><code>VBoxManage snapshot U5_T53_srv-web restore "snap-estable-produccion"</code></td>
-        <td>Reversión completa del sistema de archivos y configuración en menos de 20 segundos.</td>
+        <td><strong>3. Fallo Controlado</strong></td>
+        <td>Inyección de sintaxis inválida vía SSH en <code>/etc/nginx/sites-available/default</code> y reinicio de Nginx.</td>
+        <td><span class="status-fail">HTTP_CODE_FALLO: 000</span> <code>Job for nginx.service failed</code>; caída total del servicio HTTPS.</td>
       </tr>
       <tr>
-        <td><strong>4. Verificación</strong></td>
-        <td><code>curl -k https://10.50.0.20</code> desde <code>cli-test</code>.</td>
-        <td>Servicio restaurado (<code>HTTP_CODE: 200</code>), certificado TLS activo y lectura en vivo desde MariaDB (<code>10.50.0.30</code>).</td>
+        <td><strong>4. Restauración</strong></td>
+        <td><code>vmrun.exe -T ws revertToSnapshot U5_T53_srv-web.vmx "snap-estable-produccion"</code></td>
+        <td><span class="status-ok">HTTP_CODE_RECUPERADO: 200</span> Reversión íntegra del servidor web en segundos y portal operativo en Firefox.</td>
       </tr>
       <tr>
-        <td><strong>5. Migración</strong></td>
-        <td><code>VBoxManage export U5_T53_srv-web -o exports/U5_T53_srv-web.ova --ovf20 --manifest</code></td>
-        <td>Appliance estándar <strong>OVF 2.0</strong> generado con manifiesto SHA-256 listo para importar en ESXi, Proxmox o VirtualBox.</td>
+        <td><strong>5. Exportación OVA</strong></td>
+        <td>Apagado ordenado de <code>srv-web</code> e invocación de <code>ovftool.exe</code> hacia <code>exports\U5_T53_srv-web.ova</code>.</td>
+        <td>Comando automatizado ejecutado sobre <code>U5_T53_srv-web.vmx</code> (ver nota técnica abajo sobre unidad ISO virtual).</td>
       </tr>
     </tbody>
   </table>
 
-  <h2>4. Conclusiones del Desempeño del Servidor</h2>
+  <div class="callout-warn">
+    <strong>Observación Técnica de Ejecución (OVFTool):</strong> Durante la prueba automatizada, <code>ovftool.exe</code> reportó la ausencia de la imagen ISO de instalación previamente referenciada en el archivo <code>.vmx</code> (<code>D:\debian-13.5.0-amd64-netinst.iso</code>). Como buena práctica de producción para migraciones limpias a ESXi, Proxmox o VirtualBox, se debe desvincular el dispositivo CD/DVD ISO en <em>VM Settings</em> antes de generar el paquete <code>.ova</code>.
+  </div>
+
+  <div class="page-break"></div>
+  <h2>4. Evidencias de Validación Integral (Capturas de Pantalla)</h2>
+  <p>
+    Las capturas siguientes acreditan el flujo completo de tráfico entre los cuatro nodos virtuales y la ejecución real del protocolo de contingencia ante fallos:
+  </p>
+
+  <div class="evidence-grid">
+    <div class="evidence-pair">
+      <div class="figure">
+        <img src="evidencias/01_vmware_topologia_4_vms.png" alt="Topología de 4 VMs en VMware Workstation">
+        <div class="figcaption"><strong>Figura 1.</strong> Consola de VMware Workstation con las 4 VMs activas (<code>srv-infra</code>, <code>srv-data</code>, <code>srv-web</code>, <code>cli-test</code>) y configuración del segmento LAN <code>red_corp_u5</code> en <code>srv-web</code>.</div>
+      </div>
+      <div class="figure">
+        <img src="evidencias/02_cli_dhcp_dns_curl.png" alt="Pruebas de DHCP, DNS y HTTPS en cli-test">
+        <div class="figcaption"><strong>Figura 2.</strong> Terminal de <code>cli-test</code>: IP <code>10.50.0.100/24</code> asignada por DHCP, resolución DNS <code>web.empresa.local &rarr; 10.50.0.20</code> vía <code>dig</code> y respuesta HTTPS con datos de MariaDB vía <code>curl -k</code>.</div>
+      </div>
+    </div>
+
+    <div class="evidence-pair">
+      <div class="figure">
+        <img src="evidencias/03_cli_mysql_mariadb.png" alt="Consulta directa a MariaDB desde cli-test">
+        <div class="figcaption"><strong>Figura 3.</strong> Conexión directa con cliente <code>mysql</code> hacia <code>db.empresa.local</code> (<code>10.50.0.30</code>): consulta de la tabla <code>infraestructura_u5.estado_servicios</code> listando los 3 nodos activos.</div>
+      </div>
+      <div class="figure">
+        <img src="evidencias/04_srv_web_nfs_montado.png" alt="Montaje NFSv4 verificado en srv-web">
+        <div class="figcaption"><strong>Figura 4.</strong> Consola de <code>srv-web</code> ejecutando <code>df -h /var/www/html/shared_nfs</code>: volumen NFSv4 de 15 GB montado correctamente desde <code>10.50.0.30:/srv/almacenamiento/nfs_u5</code>.</div>
+      </div>
+    </div>
+
+    <div class="evidence-pair">
+      <div class="figure">
+        <img src="evidencias/05_firefox_portal_https.png" alt="Portal HTTPS en Firefox dentro de cli-test">
+        <div class="figcaption"><strong>Figura 5.</strong> Navegador Firefox dentro de <code>cli-test</code> accediendo a <code>https://web.empresa.local</code>: resolución DNS interna, cifrado TLS y despliegue en vivo de los registros de MariaDB.</div>
+      </div>
+      <div class="figure">
+        <img src="evidencias/06_snapshot_fallo_restauracion.png" alt="Ejecución real de snapshot_and_export_vmware.ps1">
+        <div class="figcaption"><strong>Figura 6.</strong> Ejecución real de <code>snapshot_and_export_vmware.ps1</code>: creación del snapshot <code>snap-estable-produccion</code>, transición <code>HTTP_CODE_ANTES: 200</code> &rarr; <code>HTTP_CODE_FALLO: 000</code> &rarr; <code>HTTP_CODE_RECUPERADO: 200</code> e invocación de <code>ovftool</code>.</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>5. Conclusiones del Desempeño y Continuidad Operativa</h2>
   <div class="callout">
-    <strong>Evaluación técnica:</strong> La arquitectura desacoplada en 4 VMs permitió mantener un consumo base inferior a 3.3 GB de RAM total gracias a la asignación ajustada por rol y al uso de discos <em>Thin Provisioning</em> (VDI estándar), ocupando únicamente el espacio real escrito en disco. La combinación de <strong>Infraestructura como Código (Vagrant + Bash/PowerShell)</strong> con <strong>snapshots en caliente y exportación OVA/OVF 2.0</strong> reduce el Tiempo de Recuperación (RTO) ante fallos críticos de configuración de horas a segundos y garantiza la portabilidad multi-hipervisor de toda la plataforma.
+    <strong>Evaluación técnica final:</strong> La consolidación de seis servicios críticos sobre cuatro máquinas virtuales Debian 13 en un segmento LAN aislado (<code>red_corp_u5</code>) demostró un uso eficiente de recursos (~4.3 GB de RAM asignados en total incluyendo entorno gráfico XFCE en el cliente y discos <em>Thin Provisioning</em>) sin sacrificar aislamiento ni seguridad perimetral. La automatización del respaldo en caliente y restauración mediante <code>vmrun.exe</code> redujo el Tiempo de Recuperación (RTO) ante una corrupción crítica de Nginx a pocos segundos, garantizando continuidad operativa y replicabilidad completa mediante los scripts IaC y el manual de reconstrucción del repositorio.
   </div>
 
 </body>
